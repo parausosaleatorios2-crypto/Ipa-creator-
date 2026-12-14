@@ -47,8 +47,15 @@ export default function Settings() {
     const out: Record<string, unknown> = { app: 'ORYON Studio', version: 1, exported_at: new Date().toISOString() };
     for (const t of BACKUP_TABLES) out[t] = must(await supabase.from(t).select('*'));
     out.profile = p; out.price_history = must(await supabase.from('price_history').select('*'));
-    const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `oryon-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    const name = `oryon-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    const file = new File([JSON.stringify(out, null, 2)], name, { type: 'application/json' });
+    // No iPhone (app instalado) o download direto não funciona: usa o menu Compartilhar (Salvar em Arquivos)
+    const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
+    if (nav.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Backup ORYON Studio' }); toast('Backup pronto'); return; }
+      catch (e) { if ((e as Error).name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click();
     toast('Backup exportado');
   }
   async function importBackup(file: File) {

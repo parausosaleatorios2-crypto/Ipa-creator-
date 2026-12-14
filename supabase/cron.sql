@@ -1,14 +1,18 @@
 -- =====================================================================
 -- ORYON Studio — Agendamentos no servidor (pg_cron + pg_net)
 -- Rode UMA VEZ no SQL Editor do Supabase DEPOIS de publicar a Edge Function.
--- Substitua os 2 valores marcados com <<< >>> antes de executar.
+-- Substitua os valores marcados com <<< >>> antes de executar.
 -- =====================================================================
 create extension if not exists pg_cron;
-create extension if not exists pg_net;
+create extension if not exists pg_net schema extensions;
 
 -- Guarda os segredos no Vault (não ficam visíveis no código)
 select vault.create_secret('https://<<<SEU-PROJETO>>>.supabase.co/functions/v1', 'oryon_functions_url');
-select vault.create_secret('<<<O MESMO CRON_SECRET DEFINIDO NA EDGE FUNCTION>>>', 'oryon_cron_secret');
+select vault.create_secret('<<<UM SEGREDO ALEATÓRIO: openssl rand -hex 24>>>', 'CRON_SECRET');
+-- Chaves de push (geradas com: npx web-push generate-vapid-keys). A Edge Function lê do Vault.
+select vault.create_secret('<<<VAPID PUBLIC KEY>>>', 'VAPID_PUBLIC_KEY');
+select vault.create_secret('<<<VAPID PRIVATE KEY>>>', 'VAPID_PRIVATE_KEY');
+select vault.create_secret('mailto:<<<seu e-mail>>>', 'VAPID_SUBJECT');
 
 -- 1) Notificações: a cada minuto verifica lembretes, gravações e vencimentos
 select cron.schedule('oryon-notificacoes', '* * * * *', $$
@@ -16,7 +20,7 @@ select cron.schedule('oryon-notificacoes', '* * * * *', $$
     url     := (select decrypted_secret from vault.decrypted_secrets where name = 'oryon_functions_url') || '/send-notifications',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
-      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'oryon_cron_secret')),
+      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'CRON_SECRET')),
     body    := '{}'::jsonb,
     timeout_milliseconds := 25000
   );

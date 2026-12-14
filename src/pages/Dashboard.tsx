@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { addDays, format } from 'date-fns';
+import { addDays, format, parseISO } from 'date-fns';
 import { UserPlus, Video, FilePlus2, BellPlus, HandCoins, CalendarClock, Users, Clapperboard, AlertTriangle, CheckCircle2, ArrowRight, Send, PackageCheck } from 'lucide-react';
 import { supabase, must } from '@/lib/supabase';
 import { useAsync } from '@/hooks/useAsync';
@@ -32,7 +32,7 @@ async function load() {
   ]);
   type InvJoin = Invoice & { contracts: { package_name: string } | null; clients: { name: string } | null };
   const invs = (invoices as InvJoin[]).map((v) => ({ ...v, package_name: v.contracts?.package_name, client_name: v.clients?.name }));
-  const fin = summarize(invs, inst as InstallmentRow[], payments as Payment[], monthStart, iso(addDays(new Date(nextMonth), -1)), today);
+  const fin = summarize(invs, inst as InstallmentRow[], payments as Payment[], monthStart, iso(addDays(parseISO(nextMonth), -1)), today);
   return {
     clients: clients as { id: string; name: string }[], recs: recs as Recording[], monthRecs: monthRecs as Pick<Recording, 'id' | 'status'>[],
     tasks: tasks as Task[], contents: contents as Content[], deliveries: deliveries as Delivery[], inst: inst as InstallmentRow[], fin,

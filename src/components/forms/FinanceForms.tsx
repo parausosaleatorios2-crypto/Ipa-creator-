@@ -42,7 +42,8 @@ export function PaymentModal({ open, onClose, installment, clientId: initialClie
     return must(await supabase.from('installments_status').select('*').eq('client_id', clientId).neq('status', 'pago').order('due_date')) as InstallmentRow[];
   }, [clientId, open]);
   const inst = open_?.find((i) => i.id === instId) ?? (installment?.id === instId ? installment : undefined);
-  useEffect(() => { if (inst && amount === '') setAmount(Number(inst.balance)); }, [inst, amount]);
+  // preenche o saldo ao escolher a parcela (só quando a parcela muda)
+  useEffect(() => { if (inst) setAmount(Number(inst.balance)); }, [inst?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const remaining = inst ? Math.max(0, Number(inst.balance) - Number(amount || 0)) : 0;
 

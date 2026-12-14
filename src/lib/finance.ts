@@ -31,8 +31,13 @@ export function monthlyDueDate(month: string, dueDay: number): string {
 }
 
 /** Pré-visualiza as parcelas de um mês para a frequência escolhida. */
-export function previewInstallments(total: number, month: string, frequency: 'mensal' | 'semanal', dueDay: number, dueWeekday: number) {
-  const dates = frequency === 'semanal' ? weeklyDueDates(month, dueWeekday) : [monthlyDueDate(month, dueDay)];
+export function previewInstallments(total: number, month: string, frequency: 'mensal' | 'semanal', dueDay: number, dueWeekday: number, startDate?: string) {
+  let dates = frequency === 'semanal' ? weeklyDueDates(month, dueWeekday) : [monthlyDueDate(month, dueDay)];
+  // primeiro mês do contrato: nada vence antes do início (mesma regra do banco)
+  if (startDate && startDate > month) {
+    if (frequency === 'semanal') { dates = dates.filter((d) => d >= startDate); if (!dates.length) dates = [startDate]; }
+    else if (dates[0] < startDate) dates = [startDate];
+  }
   const amounts = splitAmount(total, dates.length);
   return dates.map((date, i) => ({
     number: i + 1, due_date: date, amount: amounts[i],

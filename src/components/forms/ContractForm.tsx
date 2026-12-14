@@ -34,8 +34,8 @@ export function ContractFields({ value: f, onChange, editing }: { value: Contrac
   const month = todayIso().slice(0, 8) + '01';
   const price = f.negotiated_price === '' ? f.original_price : f.negotiated_price;
   const diff = Number(price) - f.original_price;
-  const preview = useMemo(() => (Number(price) > 0 ? previewInstallments(Number(price), month, f.billing_frequency, f.due_day, f.due_weekday) : []),
-    [price, month, f.billing_frequency, f.due_day, f.due_weekday]);
+  const preview = useMemo(() => (Number(price) > 0 ? previewInstallments(Number(price), month, f.billing_frequency, f.due_day, f.due_weekday, f.start_date) : []),
+    [price, month, f.billing_frequency, f.due_day, f.due_weekday, f.start_date]);
 
   function pickPackage(id: string) {
     const p = packages?.find((x) => x.id === id);
@@ -152,7 +152,8 @@ export async function saveContract(clientId: string, f: ContractDraft, editing: 
     }
   } else {
     // encerra contrato ativo anterior, se houver
-    await supabase.from('contracts').update({ status: 'encerrado', end_date: todayIso() }).eq('client_id', clientId).eq('status', 'ativo');
+    const { data: old } = await supabase.from('contracts').select('id,start_date').eq('client_id', clientId).eq('status', 'ativo').maybeSingle();
+    if (old) must(await supabase.from('contracts').update({ status: 'encerrado', end_date: old.start_date > todayIso() ? old.start_date : todayIso() }).eq('id', old.id));
     must(await supabase.from('contracts').insert({ ...base, client_id: clientId, negotiated_price: price }));
   }
   await supabase.rpc('generate_invoices', { p_month: todayIso().slice(0, 8) + '01' });

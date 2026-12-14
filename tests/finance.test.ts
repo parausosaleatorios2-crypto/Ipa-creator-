@@ -59,3 +59,15 @@ describe('Resumo financeiro', () => {
     expect(s.porCliente.find((g) => g.label === 'Paula')).toMatchObject({ previsto: 870, recebido: 520 });
   });
 });
+
+describe('Primeiro mês do contrato', () => {
+  it('mensal: vencimento já passado vai para a data de início', () =>
+    expect(previewInstallments(420, '2026-12-01', 'mensal', 10, 5, '2026-12-14')[0].due_date).toBe('2026-12-14'));
+  it('semanal: só semanas a partir do início, mantendo o total', () => {
+    const p = previewInstallments(420, '2026-12-01', 'semanal', 10, 5, '2026-12-14');
+    expect(p.map((x) => x.due_date)).toEqual(['2026-12-18', '2026-12-25']);
+    expect(p.reduce((s, x) => s + x.amount, 0)).toBe(420);
+  });
+  it('contrato que começa antes do mês não muda nada', () =>
+    expect(previewInstallments(420, '2027-01-01', 'semanal', 10, 5, '2026-12-01')).toHaveLength(5));
+});

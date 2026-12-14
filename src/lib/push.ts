@@ -46,7 +46,8 @@ export async function enablePush(): Promise<void> {
           { onConflict: 'device_token', ignoreDuplicates: false });
         error ? reject(new Error(error.message)) : resolve();
       });
-      PushNotifications.addListener('registrationError', (e) => reject(new Error(e.error)));
+      PushNotifications.addListener('registrationError', () => reject(new Error(
+        'O iPhone não liberou o push para este app. Apps instalados com Apple ID gratuito não podem receber push — use a versão web instalada na Tela de Início, ou assine com uma conta Apple Developer.')));
       PushNotifications.register();
     });
     return;

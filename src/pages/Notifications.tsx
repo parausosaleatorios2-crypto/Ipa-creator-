@@ -108,7 +108,7 @@ export function NotificationTargetView() {
         <div className="flex items-center gap-2 text-xs text-mist/50"><Badge>{SOURCE[n.source]}</Badge><Badge tone={STATUS[n.status].tone}>{STATUS[n.status].label}</Badge>{format(new Date(n.scheduled_for), "dd/MM 'às' HH:mm")}</div>
         <h1 className="mt-3 font-display text-2xl font-semibold text-white">{n.title}</h1>
         {n.body && <p className="mt-1 text-mist/70">{n.body}</p>}
-        {n.status === 'adiada' && n.snoozed_until && <p className="mt-2 text-sm text-amber-300">Você será lembrado novamente às {format(new Date(n.snoozed_until), 'HH:mm')}{n.snoozed_until.slice(0, 10) !== todayIso() ? ` de ${format(new Date(n.snoozed_until), 'dd/MM')}` : ''}.</p>}
+        {n.status === 'adiada' && n.snoozed_until && <p className="mt-2 text-sm text-amber-300">Você será lembrado novamente às {format(new Date(n.snoozed_until), 'HH:mm')}{format(new Date(n.snoozed_until), 'yyyy-MM-dd') !== todayIso() ? ` de ${format(new Date(n.snoozed_until), 'dd/MM')}` : ''}.</p>}
 
         <div className="mt-6 grid gap-2">
           {n.status !== 'concluida' && <Button size="lg" onClick={() => act(() => completeNotification(n), 'Marcado como concluído ✓')}><Check className="h-5 w-5" /> Marcar como concluída</Button>}

@@ -37,8 +37,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
-      if (event === 'SIGNED_IN' || event === 'USER_UPDATED') { loadProfile(s); if (event === 'SIGNED_IN') ensureRecurringCharges().catch(() => {}); }
-      if (event === 'SIGNED_OUT') setProfile(null);
+      // chamadas ao Supabase fora do callback (evita travamento conhecido do supabase-js)
+      setTimeout(() => {
+        if (event === 'SIGNED_IN' || event === 'USER_UPDATED') { loadProfile(s); if (event === 'SIGNED_IN') ensureRecurringCharges().catch(() => {}); }
+        if (event === 'SIGNED_OUT') setProfile(null);
+      }, 0);
     });
     return () => sub.subscription.unsubscribe();
   }, []);

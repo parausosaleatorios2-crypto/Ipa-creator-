@@ -10,8 +10,9 @@ Tempo estimado: 30–40 minutos. Você precisa de uma conta gratuita no **Supaba
 2. Abra **SQL Editor** e rode, nesta ordem, o conteúdo de:
    - `supabase/migrations/20261214000001_schema.sql`
    - `supabase/migrations/20261214000002_functions.sql`
+   - `supabase/migrations/20261214000003_fixes.sql`
 3. Em **Authentication › URL Configuration**, coloque a URL do site publicado (passo 4) em *Site URL* e em *Redirect URLs*.
-4. (Opcional) Em **Authentication › Providers › Email**, desative *Confirm email* se quiser entrar sem confirmar o e-mail.
+4. A migração `20261214000003_fixes.sql` confirma as contas automaticamente (o link de confirmação do e-mail não abre no app do iPhone).
 
 Ao criar a conta no app, o banco já cadastra automaticamente seus **pacotes** (Essencial R$ 450, Profissional R$ 650, Completo R$ 800) e as **captações avulsas** (R$ 150/h vídeos · R$ 200/h vídeos e imagens).
 

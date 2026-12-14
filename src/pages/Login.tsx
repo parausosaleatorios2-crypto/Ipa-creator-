@@ -21,13 +21,18 @@ export default function Login() {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
       } else if (mode === 'criar') {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: location.origin } });
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name } } });
         if (error) throw error;
-        if (!data.session) setMsg('Conta criada! Confirme pelo link enviado ao seu e-mail e depois entre.');
+        // A conta é confirmada automaticamente no servidor: entra direto
+        if (!data.session) {
+          const { error: e2 } = await supabase.auth.signInWithPassword({ email, password });
+          if (e2) setMsg('Conta criada! Agora é só entrar com seu e-mail e senha.');
+        }
       } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/configuracoes?senha=1` });
+        const web = location.protocol.startsWith('http') && !/localhost|127\.0\.0\.1/.test(location.hostname);
+        const { error } = await supabase.auth.resetPasswordForEmail(email, web ? { redirectTo: `${location.origin}/configuracoes?senha=1` } : undefined);
         if (error) throw error;
-        setMsg('Enviamos um link de recuperação para o seu e-mail.');
+        setMsg('Enviamos um link de recuperação para o seu e-mail. Abra-o neste aparelho e defina a nova senha em Configurações.');
       }
     } catch (err) {
       const m = err as { message: string; code?: string };
