@@ -43,7 +43,7 @@ export default function Login() {
     <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="dark-scope relative hidden overflow-hidden bg-graphite lg:block">
         <div className="grid-bg absolute inset-0" />
-        <Mark className="absolute -bottom-24 -right-24 h-[520px] w-[520px] opacity-[0.07]" />
+        <Mark className="absolute -bottom-24 -right-24 h-[520px] w-[520px] rotate-12 opacity-[0.12]" />
         <div className="relative flex h-full flex-col justify-between p-12">
           <Logo />
           <div>
@@ -60,7 +60,7 @@ export default function Login() {
         <div className="mx-auto w-full max-w-sm">
           <div className="mb-10 flex justify-center lg:hidden">
             <div className="flex flex-col items-center gap-4">
-              <div className="relative grid h-24 w-24 place-items-center rounded-[30px] bg-gradient-to-br from-[#2A2E2B] to-[#121413] shadow-glow ring-1 ring-lime/30"><Mark className="h-14 w-14" /></div>
+              <Mark className="h-24 w-24 drop-shadow-[0_14px_30px_rgba(184,242,59,0.55)]" />
               <div className="text-center"><div className="font-display text-3xl font-bold tracking-[0.2em] text-white">ORYON</div>
                 <div className="font-serif text-xl italic text-lime">studio</div></div>
             </div>

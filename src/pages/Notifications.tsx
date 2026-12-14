@@ -53,7 +53,7 @@ export default function Notifications() {
         <div className="space-y-2">
           {data.map((n) => (
             <button key={n.id} onClick={() => nav(`/notificacao/${n.id}`)} className={`flex w-full items-start gap-3 rounded-2xl p-4 text-left ring-1 transition ${n.read_at ? 'bg-graphite-800/60 ring-white/[0.04]' : 'bg-graphite-800 ring-lime/30'}`}>
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-graphite-950"><Mark className="h-5 w-5" /></div>
+              <Mark className="h-9 w-9 shrink-0" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2"><span className="truncate font-medium text-white">{n.title}</span>{!n.read_at && <span className="h-2 w-2 shrink-0 rounded-full bg-lime" />}</div>
                 <div className="truncate text-sm text-mist/60">{n.body}</div>

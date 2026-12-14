@@ -4,7 +4,7 @@ body{min-height:100dvh;display:grid;place-items:center;padding:24px;background:#
   background-image:radial-gradient(700px 420px at 85% -10%,rgba(184,242,59,.14),transparent 60%),radial-gradient(500px 400px at -10% 110%,rgba(184,242,59,.07),transparent 60%)}
 .card{width:100%;max-width:420px;padding:32px 26px;border-radius:32px;background:rgba(255,255,255,.04);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 60px -20px rgba(0,0,0,.8)}
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
-.brand .icon{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#2A2E2B,#141615);border:1px solid rgba(184,242,59,.3)}
+.brand .icon{width:48px;height:48px;filter:drop-shadow(0 6px 14px rgba(184,242,59,.45))}.brand .icon img{width:48px;height:48px;display:block}
 .brand b{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;letter-spacing:.16em;color:#fff;display:block;line-height:1}
 .brand i{font-family:'Instrument Serif',serif;font-size:16px;color:#B8F23B}
 h1{font-family:'Bricolage Grotesque',sans-serif;font-size:32px;line-height:1.05;letter-spacing:-.02em;color:#fff}

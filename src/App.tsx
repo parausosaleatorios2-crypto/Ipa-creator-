@@ -23,7 +23,7 @@ const Notifications = lazy(() => import('@/pages/Notifications'));
 const NotificationTarget = lazy(() => import('@/pages/NotificationTarget'));
 
 function Splash() {
-  return <div className="fixed inset-0 grid place-items-center bg-graphite"><Mark className="h-16 w-16 animate-pulse" /></div>;
+  return <div className="fixed inset-0 grid place-items-center bg-canvas"><Mark className="h-20 w-20 animate-pulse" /></div>;
 }
 
 function Guarded() {

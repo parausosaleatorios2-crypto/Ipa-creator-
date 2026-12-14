@@ -12,7 +12,7 @@ const config: CapacitorConfig = {
     limitsNavigationsToAppBoundDomains: false,
   },
   plugins: {
-    SplashScreen: { launchShowDuration: 900, launchAutoHide: true, backgroundColor: '#202321', showSpinner: false },
+    SplashScreen: { launchShowDuration: 900, launchAutoHide: true, backgroundColor: '#F4F6F2', showSpinner: false },
     PushNotifications: { presentationOptions: ['badge', 'sound', 'alert'] },
     StatusBar: { style: 'LIGHT', overlaysWebView: true },
   },
