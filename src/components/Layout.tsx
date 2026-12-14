@@ -1,0 +1,140 @@
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import clsx from 'clsx';
+import { LayoutDashboard, Users, CalendarDays, Clapperboard, ListChecks, Wallet, BarChart3, Settings, Bell, MoreHorizontal, AlarmClock, Package, LogOut } from 'lucide-react';
+import { Logo } from './Logo';
+import { Modal } from './ui';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/lib/supabase';
+import { initNativePushRouting } from '@/lib/push';
+
+export const NAV = [
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/clientes', label: 'Clientes', icon: Users },
+  { to: '/agenda', label: 'Agenda', icon: CalendarDays },
+  { to: '/producao', label: 'Produção', icon: Clapperboard },
+  { to: '/rotina', label: 'Rotina da Semana', icon: ListChecks },
+  { to: '/financeiro', label: 'Financeiro', icon: Wallet },
+  { to: '/relatorios', label: 'Relatórios', icon: BarChart3 },
+  { to: '/configuracoes', label: 'Configurações', icon: Settings },
+];
+const EXTRA = [
+  { to: '/lembretes', label: 'Lembretes', icon: AlarmClock },
+  { to: '/pacotes', label: 'Pacotes e serviços', icon: Package },
+  { to: '/notificacoes', label: 'Notificações', icon: Bell },
+];
+const MOBILE_MAIN = ['/', '/clientes', '/agenda', '/rotina'];
+
+function useUnread() {
+  const [n, setN] = useState(0);
+  const loc = useLocation();
+  useEffect(() => {
+    supabase.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null).not('sent_at', 'is', null)
+      .then(({ count }) => setN(count ?? 0));
+  }, [loc.pathname]);
+  return n;
+}
+
+export default function Layout() {
+  const { profile, signOut, session } = useAuth();
+  const [more, setMore] = useState(false);
+  const loc = useLocation();
+  const nav = useNavigate();
+  const unread = useUnread();
+
+  // Mensagens do Service Worker (toque na notificação com app aberto)
+  useEffect(() => {
+    const onMsg = (e: MessageEvent) => {
+      if (e.data?.type === 'oryon:navigate') { const u = new URL(e.data.url, location.origin); nav(u.pathname + u.search); }
+    };
+    navigator.serviceWorker?.addEventListener('message', onMsg);
+    initNativePushRouting((url) => nav(url));
+    return () => navigator.serviceWorker?.removeEventListener('message', onMsg);
+  }, [nav]);
+  useEffect(() => { setMore(false); window.scrollTo(0, 0); }, [loc.pathname]);
+  // Modo compacto: reduz a escala da interface (Tailwind usa rem)
+  useEffect(() => { document.documentElement.style.fontSize = profile?.compact_mode ? '14px' : ''; }, [profile?.compact_mode]);
+
+  const bell = (
+    <NavLink to="/notificacoes" className="relative grid h-10 w-10 place-items-center rounded-xl text-mist/70 hover:bg-white/10 hover:text-white" aria-label="Notificações">
+      <Bell className="h-5 w-5" />
+      {unread > 0 && <span className="absolute right-1.5 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-lime px-1 text-[10px] font-bold text-graphite">{unread > 9 ? '9+' : unread}</span>}
+    </NavLink>
+  );
+
+  return (
+    <div className="min-h-dvh lg:pl-64">
+      {/* Menu lateral (computador) */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-white/[0.06] bg-graphite-900 lg:flex">
+        <div className="flex items-center justify-between px-5 py-6"><Logo />{bell}</div>
+        <nav className="flex-1 space-y-0.5 overflow-y-auto px-3">
+          {NAV.map((i) => (
+            <NavLink key={i.to} to={i.to} end={i.end}
+              className={({ isActive }) => clsx('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
+                isActive ? 'bg-lime text-graphite' : 'text-mist/70 hover:bg-white/5 hover:text-white')}>
+              <i.icon className="h-[18px] w-[18px]" />{i.label}
+            </NavLink>
+          ))}
+          <div className="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-mist/35">Atalhos</div>
+          {EXTRA.map((i) => (
+            <NavLink key={i.to} to={i.to}
+              className={({ isActive }) => clsx('flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition',
+                isActive ? 'bg-white/10 text-white' : 'text-mist/60 hover:bg-white/5 hover:text-white')}>
+              <i.icon className="h-4 w-4" />{i.label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="m-3 flex items-center gap-3 rounded-2xl bg-white/[0.04] p-3">
+          <div className="grid h-9 w-9 place-items-center rounded-full bg-lime font-display text-sm font-bold text-graphite">
+            {(profile?.full_name || session?.user.email || 'O').charAt(0).toUpperCase()}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-sm font-medium text-white">{profile?.full_name || 'Minha conta'}</div>
+            <div className="truncate text-xs text-mist/45">{session?.user.email}</div>
+          </div>
+          <button onClick={signOut} className="text-mist/50 hover:text-white" aria-label="Sair"><LogOut className="h-4 w-4" /></button>
+        </div>
+      </aside>
+
+      {/* Barra superior (celular) */}
+      <header className="pt-safe sticky top-0 z-30 border-b border-white/[0.06] bg-graphite-900/85 backdrop-blur-xl lg:hidden">
+        <div className="flex h-14 items-center justify-between px-4"><Logo sub={false} />{bell}</div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 pb-28 pt-5 sm:px-6 lg:px-10 lg:pb-12 lg:pt-10">
+        <Outlet />
+      </main>
+
+      {/* Barra inferior (celular) */}
+      <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.06] bg-graphite-900/90 backdrop-blur-xl lg:hidden">
+        <div className="grid grid-cols-5">
+          {NAV.filter((n) => MOBILE_MAIN.includes(n.to)).map((i) => (
+            <NavLink key={i.to} to={i.to} end={i.end}
+              className={({ isActive }) => clsx('flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium', isActive ? 'text-lime' : 'text-mist/55')}>
+              <i.icon className="h-[22px] w-[22px]" />{i.label === 'Rotina da Semana' ? 'Rotina' : i.label}
+            </NavLink>
+          ))}
+          <button onClick={() => setMore(true)} className={clsx('flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium',
+            !MOBILE_MAIN.includes(loc.pathname) && loc.pathname !== '/' ? 'text-lime' : 'text-mist/55')}>
+            <MoreHorizontal className="h-[22px] w-[22px]" />Mais
+          </button>
+        </div>
+      </nav>
+
+      <Modal open={more} onClose={() => setMore(false)} title="Menu">
+        <div className="grid grid-cols-3 gap-2 pb-2">
+          {[...NAV.filter((n) => !MOBILE_MAIN.includes(n.to)), ...EXTRA].map((i) => (
+            <NavLink key={i.to} to={i.to}
+              className={({ isActive }) => clsx('flex flex-col items-center gap-2 rounded-2xl p-3 text-center text-xs font-medium ring-1',
+                isActive ? 'bg-lime text-graphite ring-lime' : 'bg-white/[0.04] text-mist/80 ring-white/[0.06]')}>
+              <i.icon className="h-5 w-5" />{i.label}
+            </NavLink>
+          ))}
+          <button onClick={signOut} className="flex flex-col items-center gap-2 rounded-2xl bg-white/[0.04] p-3 text-xs font-medium text-red-300 ring-1 ring-white/[0.06]">
+            <LogOut className="h-5 w-5" />Sair
+          </button>
+        </div>
+      </Modal>
+    </div>
+  );
+}

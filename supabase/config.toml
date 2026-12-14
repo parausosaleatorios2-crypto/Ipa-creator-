@@ -1,0 +1,6 @@
+# Configuração usada pela Supabase CLI (supabase functions deploy / db push)
+project_id = "oryon-studio"
+
+[functions.send-notifications]
+# A função valida por conta própria: CRON_SECRET (agendador) ou JWT do usuário (teste)
+verify_jwt = false

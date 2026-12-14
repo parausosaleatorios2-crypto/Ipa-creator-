@@ -1,0 +1,280 @@
+import clsx from 'clsx';
+import { X, Loader2, Inbox } from 'lucide-react';
+import { createContext, forwardRef, useCallback, useContext, useEffect, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import type { Tone } from '@/lib/format';
+
+/* ---------------- Botões ---------------- */
+type BtnVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export function Button({ variant = 'primary', size = 'md', loading, className, children, ...p }:
+  ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; size?: 'sm' | 'md' | 'lg'; loading?: boolean }) {
+  return (
+    <button
+      {...p}
+      disabled={p.disabled || loading}
+      className={clsx(
+        'inline-flex select-none items-center justify-center gap-2 rounded-xl font-medium transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50',
+        size === 'sm' && 'h-8 px-3 text-xs', size === 'md' && 'h-10 px-4 text-sm', size === 'lg' && 'h-12 px-5 text-[15px]',
+        variant === 'primary' && 'bg-lime text-graphite hover:bg-lime-300',
+        variant === 'secondary' && 'bg-white/[0.06] text-white ring-1 ring-white/10 hover:bg-white/10',
+        variant === 'ghost' && 'text-mist/80 hover:bg-white/5 hover:text-white',
+        variant === 'danger' && 'bg-red-500/15 text-red-300 ring-1 ring-red-500/30 hover:bg-red-500/25',
+        className,
+      )}
+    >
+      {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+      {children}
+    </button>
+  );
+}
+
+export function IconButton({ className, label, children, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
+  return (
+    <button {...p} aria-label={label} title={label}
+      className={clsx('grid h-9 w-9 place-items-center rounded-xl text-mist/70 transition hover:bg-white/10 hover:text-white', className)}>
+      {children}
+    </button>
+  );
+}
+
+/* ---------------- Cartões ---------------- */
+export function Card({ className, children, title, action, pad = true }: { className?: string; children: ReactNode; title?: ReactNode; action?: ReactNode; pad?: boolean }) {
+  return (
+    <section className={clsx('rounded-2xl bg-graphite-800 shadow-card ring-1 ring-white/[0.06]', pad && 'p-4 sm:p-5', className)}>
+      {(title || action) && (
+        <header className={clsx('mb-3 flex items-center justify-between gap-2', !pad && 'px-4 pt-4 sm:px-5')}>
+          <h3 className="font-display text-[15px] font-semibold text-white">{title}</h3>
+          {action}
+        </header>
+      )}
+      {children}
+    </section>
+  );
+}
+
+export function Stat({ label, value, hint, accent, icon, onClick }: { label: string; value: ReactNode; hint?: ReactNode; accent?: boolean; icon?: ReactNode; onClick?: () => void }) {
+  return (
+    <button type="button" onClick={onClick} disabled={!onClick}
+      className={clsx('group flex flex-col rounded-2xl p-4 text-left ring-1 transition disabled:cursor-default',
+        accent ? 'bg-lime text-graphite ring-lime' : 'bg-graphite-800 ring-white/[0.06] enabled:hover:ring-lime/40')}>
+      <div className={clsx('flex items-center justify-between text-xs font-medium', accent ? 'text-graphite/70' : 'text-mist/60')}>
+        <span>{label}</span>{icon}
+      </div>
+      <div className={clsx('mt-2 font-display text-2xl font-semibold tabular-nums', accent ? 'text-graphite' : 'text-white')}>{value}</div>
+      {hint && <div className={clsx('mt-1 text-xs', accent ? 'text-graphite/70' : 'text-mist/50')}>{hint}</div>}
+    </button>
+  );
+}
+
+/* ---------------- Formulários ---------------- */
+export function Field({ label, required, optional, error, hint, children, className }:
+  { label: string; required?: boolean; optional?: boolean; error?: string; hint?: string; children: ReactNode; className?: string }) {
+  return (
+    <label className={clsx('block', className)}>
+      <span className="mb-1.5 flex items-center gap-2 text-[13px] font-medium text-mist/90">
+        {label}
+        {required && <span className="rounded bg-lime/15 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-lime">Obrigatório</span>}
+        {optional && <span className="text-[11px] font-normal text-mist/40">Opcional</span>}
+      </span>
+      {children}
+      {error ? <span className="mt-1 block text-xs text-red-300">{error}</span> : hint ? <span className="mt-1 block text-xs text-mist/45">{hint}</span> : null}
+    </label>
+  );
+}
+
+const inputCls = 'w-full rounded-xl bg-graphite-950/70 px-3.5 text-[15px] text-white placeholder:text-mist/30 ring-1 ring-white/10 outline-none transition focus:ring-2 focus:ring-lime/70';
+export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }>(function Input({ className, invalid, ...p }, ref) {
+  return <input ref={ref} {...p} className={clsx(inputCls, 'h-11', invalid && 'ring-red-400/70', className)} />;
+});
+export function Textarea({ className, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea rows={3} {...p} className={clsx(inputCls, 'py-2.5', className)} />;
+}
+export function Select({ className, children, ...p }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return <select {...p} className={clsx(inputCls, 'h-11 appearance-none bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-9', className)}
+    style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E8EBE7' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}>{children}</select>;
+}
+export function MoneyInput({ value, onChange, ...p }: { value: number | ''; onChange: (v: number | '') => void } & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
+  return (
+    <div className="relative">
+      <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-mist/50">R$</span>
+      <Input {...p} type="number" inputMode="decimal" step="0.01" min="0" className="pl-10 tabular-nums"
+        value={value} onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))} />
+    </div>
+  );
+}
+export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label?: string }) {
+  return (
+    <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className="inline-flex items-center gap-2.5">
+      <span className={clsx('relative h-6 w-11 rounded-full transition', checked ? 'bg-lime' : 'bg-white/15')}>
+        <span className={clsx('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition', checked ? 'left-[22px] bg-graphite' : 'left-0.5')} />
+      </span>
+      {label && <span className="text-sm text-mist/85">{label}</span>}
+    </button>
+  );
+}
+export function Checkbox({ checked, onChange, className }: { checked: boolean; onChange: (v: boolean) => void; className?: string }) {
+  return (
+    <button type="button" role="checkbox" aria-checked={checked} onClick={() => onChange(!checked)}
+      className={clsx('grid h-6 w-6 shrink-0 place-items-center rounded-lg ring-1 transition', checked ? 'bg-lime ring-lime' : 'ring-white/25 hover:ring-lime/60', className)}>
+      {checked && <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="#202321" strokeWidth="3"><path d="m5 12 5 5 9-10" /></svg>}
+    </button>
+  );
+}
+export function DayPicker({ value, onChange, labels = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'] }: { value: number[]; onChange: (v: number[]) => void; labels?: string[] }) {
+  return (
+    <div className="flex gap-1.5">
+      {labels.map((l, i) => {
+        const on = value.includes(i);
+        return (
+          <button key={i} type="button" onClick={() => onChange(on ? value.filter((x) => x !== i) : [...value, i].sort())}
+            className={clsx('h-9 w-9 rounded-full text-sm font-semibold transition', on ? 'bg-lime text-graphite' : 'bg-white/5 text-mist/60 ring-1 ring-white/10')}>
+            {l}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------------- Badges / progresso ---------------- */
+export function Badge({ tone = 'neutral', children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
+  return (
+    <span className={clsx('inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold',
+      tone === 'lime' && 'bg-lime/15 text-lime', tone === 'neutral' && 'bg-white/10 text-mist/80',
+      tone === 'red' && 'bg-red-500/15 text-red-300', tone === 'amber' && 'bg-amber-400/15 text-amber-300',
+      tone === 'blue' && 'bg-sky-400/15 text-sky-300', className)}>
+      {children}
+    </span>
+  );
+}
+export function Progress({ value, max, className }: { value: number; max: number; className?: string }) {
+  const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
+  return (
+    <div className={clsx('h-2 w-full overflow-hidden rounded-full bg-white/10', className)}>
+      <div className="h-full rounded-full bg-lime transition-all" style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
+export function Ring({ value, max, size = 64 }: { value: number; max: number; size?: number }) {
+  const pct = max > 0 ? Math.min(1, value / max) : 0; const r = 26; const c = 2 * Math.PI * r;
+  return (
+    <svg viewBox="0 0 64 64" width={size} height={size}>
+      <circle cx="32" cy="32" r={r} stroke="rgba(255,255,255,.1)" strokeWidth="7" fill="none" />
+      <circle cx="32" cy="32" r={r} stroke="#B8F23B" strokeWidth="7" fill="none" strokeLinecap="round"
+        strokeDasharray={c} strokeDashoffset={c * (1 - pct)} transform="rotate(-90 32 32)" />
+      <text x="32" y="37" textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff">{Math.round(pct * 100)}%</text>
+    </svg>
+  );
+}
+
+/* ---------------- Tabs ---------------- */
+export function Tabs<T extends string>({ value, onChange, items, className }: { value: T; onChange: (v: T) => void; items: { value: T; label: ReactNode }[]; className?: string }) {
+  return (
+    <div className={clsx('no-scrollbar flex gap-1 overflow-x-auto rounded-xl bg-graphite-950/60 p-1 ring-1 ring-white/[0.06]', className)}>
+      {items.map((it) => (
+        <button key={it.value} type="button" onClick={() => onChange(it.value)}
+          className={clsx('whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-medium transition',
+            value === it.value ? 'bg-lime text-graphite' : 'text-mist/70 hover:text-white')}>
+          {it.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ---------------- Modal (sheet no celular) ---------------- */
+export function Modal({ open, onClose, title, children, footer, wide }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey); document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade" onClick={onClose} />
+      <div className={clsx('relative flex max-h-[92dvh] w-full flex-col rounded-t-3xl bg-graphite-800 ring-1 ring-white/10 animate-sheet sm:rounded-3xl', wide ? 'sm:max-w-2xl' : 'sm:max-w-lg')}>
+        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
+        <header className="flex items-center justify-between px-5 pb-2 pt-3 sm:pt-5">
+          <h2 className="font-display text-lg font-semibold text-white">{title}</h2>
+          <IconButton label="Fechar" onClick={onClose}><X className="h-5 w-5" /></IconButton>
+        </header>
+        <div className="flex-1 overflow-y-auto px-5 pb-4">{children}</div>
+        {footer && <footer className="flex gap-2 border-t border-white/[0.06] px-5 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">{footer}</footer>}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Estados ---------------- */
+export function Empty({ title, text, action, icon }: { title: string; text?: string; action?: ReactNode; icon?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 px-6 py-10 text-center">
+      <div className="mb-3 grid h-11 w-11 place-items-center rounded-2xl bg-white/5 text-mist/50">{icon ?? <Inbox className="h-5 w-5" />}</div>
+      <div className="font-medium text-white">{title}</div>
+      {text && <p className="mt-1 max-w-xs text-sm text-mist/55">{text}</p>}
+      {action && <div className="mt-4">{action}</div>}
+    </div>
+  );
+}
+export function Spinner({ className }: { className?: string }) {
+  return <div className={clsx('flex justify-center py-10', className)}><Loader2 className="h-6 w-6 animate-spin text-lime" /></div>;
+}
+export function ErrorBox({ error, onRetry }: { error: string; onRetry?: () => void }) {
+  return (
+    <div className="rounded-2xl bg-red-500/10 p-4 text-sm text-red-200 ring-1 ring-red-500/25">
+      {error} {onRetry && <button className="ml-2 underline" onClick={onRetry}>Tentar novamente</button>}
+    </div>
+  );
+}
+
+export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
+  return (
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-[28px]">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-mist/55">{subtitle}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+/* ---------------- Toasts ---------------- */
+type ToastT = { id: number; text: string; tone: 'ok' | 'error' };
+const ToastCtx = createContext<(text: string, tone?: 'ok' | 'error') => void>(() => {});
+export const useToast = () => useContext(ToastCtx);
+export function ToastProvider({ children }: { children: ReactNode }) {
+  const [items, setItems] = useState<ToastT[]>([]);
+  const push = useCallback((text: string, tone: 'ok' | 'error' = 'ok') => {
+    const id = Date.now() + Math.random();
+    setItems((s) => [...s, { id, text, tone }]);
+    setTimeout(() => setItems((s) => s.filter((t) => t.id !== id)), tone === 'error' ? 5000 : 2800);
+  }, []);
+  return (
+    <ToastCtx.Provider value={push}>
+      {children}
+      <div className="pointer-events-none fixed inset-x-0 top-[max(12px,env(safe-area-inset-top))] z-[60] flex flex-col items-center gap-2 px-4">
+        {items.map((t) => (
+          <div key={t.id} className={clsx('pointer-events-auto max-w-md rounded-2xl px-4 py-3 text-sm font-medium shadow-xl animate-sheet',
+            t.tone === 'ok' ? 'bg-lime text-graphite' : 'bg-red-500 text-white')}>{t.text}</div>
+        ))}
+      </div>
+    </ToastCtx.Provider>
+  );
+}
+
+/* ---------------- Confirmação ---------------- */
+export function useConfirm() {
+  const [state, setState] = useState<{ text: string; resolve: (v: boolean) => void; danger?: boolean } | null>(null);
+  const confirm = (text: string, danger = true) => new Promise<boolean>((resolve) => setState({ text, resolve, danger }));
+  const close = (v: boolean) => { state?.resolve(v); setState(null); };
+  const dialog = (
+    <Modal open={!!state} onClose={() => close(false)} title="Confirmar"
+      footer={<><Button variant="secondary" className="flex-1" onClick={() => close(false)}>Cancelar</Button>
+        <Button variant={state?.danger ? 'danger' : 'primary'} className="flex-1" onClick={() => close(true)}>Confirmar</Button></>}>
+      <p className="text-mist/80">{state?.text}</p>
+    </Modal>
+  );
+  return { confirm, dialog };
+}
