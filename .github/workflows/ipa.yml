@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   ipa:
@@ -85,3 +85,16 @@ jobs:
         with:
           name: Pauta-IPA
           path: Pauta-sem-assinatura.ipa
+
+      - name: Publicar o IPA (branch "ipa" e release "latest")
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir pub && cp Pauta-sem-assinatura.ipa pub/ && cd pub
+          git init -q -b ipa
+          git -c user.name=github-actions -c user.email=actions@github.com add .
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "IPA ${{ github.sha }}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" ipa
+          cd ..
+          gh release delete latest -y --cleanup-tag -R ${{ github.repository }} || true
+          gh release create latest Pauta-sem-assinatura.ipa -R ${{ github.repository }} --title "Pauta IPA" --notes "IPA sem assinatura gerado automaticamente."
