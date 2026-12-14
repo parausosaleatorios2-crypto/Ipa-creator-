@@ -1,0 +1,9 @@
+{
+  "appId": "br.com.pauta.app",
+  "appName": "Pauta",
+  "webDir": "dist",
+  "ios": { "contentInset": "never", "backgroundColor": "#ffffff" },
+  "plugins": {
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}

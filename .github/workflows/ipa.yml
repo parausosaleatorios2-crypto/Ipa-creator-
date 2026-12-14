@@ -1,0 +1,87 @@
+name: Gerar IPA (sem assinatura)
+
+on:
+  workflow_dispatch:   # botão "Run workflow" na aba Actions
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Criar config.js a partir das variáveis do repositório
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
+          VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+        run: |
+          node -e '
+            const { SUPABASE_URL: supabaseUrl, SUPABASE_KEY: supabaseKey, VAPID_PUBLIC_KEY: vapidPublicKey = "" } = process.env;
+            if (!supabaseUrl || !supabaseKey) {
+              console.log("::warning::Variáveis SUPABASE_URL e SUPABASE_KEY não definidas: o IPA sai com o config.js de exemplo (app sem servidor).");
+              process.exit(0);
+            }
+            if (supabaseKey.startsWith("sb_secret_")) throw new Error("Use a chave publishable, nunca a secret.");
+            require("fs").writeFileSync("public/config.js", "window.PAUTA_CONFIG = " + JSON.stringify({ supabaseUrl, supabaseKey, vapidPublicKey }) + ";\n");
+          '
+
+      - name: Instalar dependências
+        run: |
+          npm install
+          npm install @capacitor/core@8 @capacitor/ios@8 @capacitor/push-notifications@8
+          npm install -D @capacitor/cli@8 @capacitor/assets
+
+      - name: Criar o projeto iOS
+        run: |
+          npm run ios:add
+          npm run ios:assets
+          npx cap sync ios
+
+      - name: Ligar notificações push no AppDelegate
+        run: |
+          node -e '
+            const fs = require("fs");
+            const f = "ios/App/App/AppDelegate.swift";
+            let s = fs.readFileSync(f, "utf8");
+            if (!s.includes("didRegisterForRemoteNotificationsWithDeviceToken")) {
+              const add = `
+              func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+                  NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+              }
+
+              func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+                  NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
+              }
+          `;
+              const i = s.lastIndexOf("}");
+              s = s.slice(0, i) + add + s.slice(i);
+              fs.writeFileSync(f, s);
+            }
+          '
+
+      - name: Compilar
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+
+      - name: Empacotar o IPA
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry Pauta-sem-assinatura.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pauta-IPA
+          path: Pauta-sem-assinatura.ipa

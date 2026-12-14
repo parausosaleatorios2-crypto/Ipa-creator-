@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Gerar chaves</title>
+<style>body{font:16px -apple-system,system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#111}button{font:inherit;padding:10px 16px;border-radius:8px;border:0;background:#111;color:#fff}pre{background:#f3f3f5;padding:12px;border-radius:8px;white-space:pre-wrap;word-break:break-all}</style></head>
+<body><h1>Chaves das notificações</h1>
+<p>Geradas aqui no seu navegador; nada é enviado para lugar nenhum. Gere <strong>uma única vez</strong> e guarde em local seguro.</p>
+<button id="b">Gerar chaves</button><pre id="o" hidden></pre>
+<script>
+const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+document.getElementById('b').onclick = async () => {
+  const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']);
+  const pub = b64(await crypto.subtle.exportKey('raw', k.publicKey));
+  const priv = (await crypto.subtle.exportKey('jwk', k.privateKey)).d;
+  const secret = b64(crypto.getRandomValues(new Uint8Array(32)));
+  const o = document.getElementById('o'); o.hidden = false;
+  o.textContent = 'VAPID_PUBLIC_KEY (config.js e segredos da função):\n' + pub + '\n\nVAPID_PRIVATE_KEY (somente nos segredos da função):\n' + priv + '\n\nCRON_SECRET (segredos da função e 02_agendador.sql):\n' + secret;
+};
+</script></body></html>
