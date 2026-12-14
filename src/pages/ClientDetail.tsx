@@ -4,16 +4,15 @@ import { format } from 'date-fns';
 import { ArrowLeft, Pencil, Archive, ArchiveRestore, Trash2, AtSign as Instagram, Phone, MapPin, Plus, MessageCircle, Repeat } from 'lucide-react';
 import { supabase, must } from '@/lib/supabase';
 import { useAsync, notifyDataChanged } from '@/hooks/useAsync';
-import { money, fmtDate, hhmm, todayIso, weekStart, instagramUrl, RECORDING_STATUS, CONTENT_STATUS, CONTENT_TYPES, REMINDER_TYPES, PAYMENT_METHODS, WEEKDAYS_SHORT, WEEKDAYS_LONG } from '@/lib/format';
-import { weeklyProgress } from '@/lib/routine';
+import { money, fmtDate, hhmm, todayIso, instagramUrl, RECORDING_STATUS, REMINDER_TYPES, PAYMENT_METHODS, WEEKDAYS_SHORT, WEEKDAYS_LONG } from '@/lib/format';
 import type { Activity, Client, Content, Contract, Delivery, InstallmentRow, Payment, PriceHistory, Recording, Reminder } from '@/lib/types';
-import { Badge, Button, Card, Empty, ErrorBox, Progress, Spinner, Tabs, useConfirm, useToast } from '@/components/ui';
+import { Badge, Button, Card, Empty, ErrorBox, Spinner, Tabs, useConfirm, useToast } from '@/components/ui';
 import { ClientForm } from '@/components/forms/ClientForm';
 import { ContractModal } from '@/components/forms/ContractForm';
 import { CaptureModal, ExtraChargeModal, InstallmentLine, InvoiceEditor, PaymentModal } from '@/components/forms/FinanceForms';
 import { ContentModal, DeliveryModal, RecordingModal, ReminderModal } from '@/components/forms/OpsForms';
 
-type Tab = 'geral' | 'contrato' | 'financeiro' | 'agenda' | 'producao' | 'lembretes' | 'historico';
+type Tab = 'geral' | 'financeiro' | 'agenda' | 'lembretes';
 
 async function load(id: string) {
   const [client, contracts, history, inst, payments, recs, contents, deliveries, reminders, activity] = await Promise.all([
@@ -53,7 +52,6 @@ export default function ClientDetail() {
   const { client: c } = data;
   const contract = data.contracts.find((x) => x.status === 'ativo') ?? data.contracts.find((x) => x.status === 'pausado') ?? null;
   const today = todayIso();
-  const prog = weeklyProgress(data.contents, contract, weekStart());
   const pending = data.inst.filter((i) => i.status !== 'pago');
   const paid = data.inst.filter((i) => i.status === 'pago');
   const totalReceived = data.payments.reduce((s, p) => s + Number(p.amount), 0);
@@ -97,97 +95,56 @@ export default function ClientDetail() {
       </div>
 
       <Tabs value={tab} onChange={setTab} className="mb-5" items={[
-        { value: 'geral', label: 'Visão geral' }, { value: 'contrato', label: 'Contrato' }, { value: 'financeiro', label: 'Financeiro' },
-        { value: 'agenda', label: 'Agenda' }, { value: 'producao', label: 'Produção' }, { value: 'lembretes', label: 'Lembretes' }, { value: 'historico', label: 'Histórico' }]} />
+        { value: 'geral', label: 'Resumo' }, { value: 'financeiro', label: 'Pagamentos' },
+        { value: 'agenda', label: 'Agenda' }, { value: 'lembretes', label: 'Lembretes' }]} />
 
       {tab === 'geral' && (
         <div className="grid gap-4 lg:grid-cols-3">
-          <Card title="Dados do estabelecimento" className="lg:col-span-2">
-            <dl className="grid gap-4 sm:grid-cols-2">
-              {[['Estabelecimento', c.name], ['Responsável', c.contact_name], ['Instagram', c.instagram], ['Telefone/WhatsApp', c.phone],
-                ['Endereço', c.address], ['Início do contrato', c.contract_start ? fmtDate(c.contract_start) : null]].map(([l, v]) => (
-                <div key={l as string}><dt className="text-xs text-mist/50">{l}</dt><dd className="mt-0.5 text-white">{v || <span className="text-mist/35">Não informado</span>}</dd></div>
-              ))}
-            </dl>
-            {c.notes && <div className="mt-4 whitespace-pre-wrap rounded-xl bg-white/[0.03] p-3 text-sm text-mist/75 ring-1 ring-white/[0.05]">{c.notes}</div>}
-            <div className="mt-4 flex flex-wrap gap-2 text-xs">
-              {c.phone && <a className="inline-flex items-center gap-1 text-mist/60 hover:text-white" href={`tel:${c.phone}`}><Phone className="h-3.5 w-3.5" />Ligar</a>}
-              {c.address && <a className="inline-flex items-center gap-1 text-mist/60 hover:text-white" target="_blank" rel="noreferrer" href={`https://maps.apple.com/?q=${encodeURIComponent(c.address)}`}><MapPin className="h-3.5 w-3.5" />Abrir no mapa</a>}
-            </div>
-          </Card>
-          <Card title="Pacote contratado">
+          <Card title="Pacote e valor" className="lg:col-span-2">
             {contract ? (
               <div>
-                <div className="font-display text-xl font-semibold text-white">{contract.package_name}</div>
-                <div className="mt-1 text-sm text-mist/60">{money(contract.negotiated_price)}/mês · {contract.billing_frequency === 'mensal' ? `vence dia ${contract.due_day}` : `semanal (${WEEKDAYS_LONG[contract.due_weekday].toLowerCase()})`}</div>
-                <div className="mt-4 space-y-3 text-sm">
-                  {([['Posts', prog.post, 'concluídos'], ['Reels', prog.reels, 'concluídos'], ['Stories', prog.stories, 'publicados']] as const).map(([l, v, s]) => {
-                    return v.target > 0 && (
-                      <div key={l}><div className="mb-1 flex justify-between"><span className="text-mist/70">{l}</span><span className="tabular-nums text-white">{v.done} de {v.target} {s}</span></div><Progress value={v.done} max={v.target} /></div>
-                    );
-                  })}
-                  <div className="text-xs text-mist/45">Progresso desta semana</div>
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <div className="font-display text-xl font-semibold text-white">{contract.package_name}</div>
+                    <div className="mt-1 text-sm text-mist/60">{contract.billing_frequency === 'mensal' ? `Pagamento mensal · vence dia ${contract.due_day}` : `Pagamento semanal · toda ${WEEKDAYS_LONG[contract.due_weekday].toLowerCase()}`}</div>
+                  </div>
+                  <div className="text-right">
+                    {Number(contract.original_price) !== Number(contract.negotiated_price) && <div className="text-sm tabular-nums text-mist/45 line-through">{money(contract.original_price)}</div>}
+                    <div className="font-display text-3xl font-semibold tabular-nums text-lime">{money(contract.negotiated_price)}</div>
+                  </div>
                 </div>
+                <div className="mt-3 text-sm text-mist/65">{contract.posts_per_week} posts · {contract.reels_per_week} Reels por semana · {contract.stories_per_day} stories/dia</div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Button size="sm" onClick={() => open('contract', contract)}><Pencil className="h-3.5 w-3.5" /> Mudar valor</Button>
+                  <Button size="sm" variant="secondary" onClick={() => open('contract')}><Repeat className="h-3.5 w-3.5" /> Trocar pacote</Button>
+                </div>
+                {data.history.length > 1 && (
+                  <div className="mt-4 border-t border-white/[0.06] pt-3 text-xs text-mist/55">
+                    {data.history.slice(0, 3).map((h) => (
+                      <div key={h.id} className="flex justify-between py-0.5"><span>{h.old_price !== null ? `${money(h.old_price)} → ` : ''}{money(h.new_price)}</span><span>{format(new Date(h.changed_at), 'dd/MM/yyyy')}</span></div>
+                    ))}
+                  </div>
+                )}
               </div>
-            ) : <Empty title="Sem pacote" action={<Button size="sm" onClick={() => open('contract')}><Plus className="h-4 w-4" />Definir pacote</Button>} />}
+            ) : <Empty title="Sem pacote" text="Escolha o pacote e o valor combinado." action={<Button onClick={() => open('contract')}><Plus className="h-4 w-4" /> Definir pacote</Button>} />}
           </Card>
           <Card title="Em aberto">
-            <div className="font-display text-2xl font-semibold text-white">{money(pending.reduce((s, i) => s + Number(i.balance), 0))}</div>
-            <div className="text-xs text-mist/50">{pending.length} parcela(s) · recebido no total {money(totalReceived)}</div>
-            <Button className="mt-4 w-full" onClick={() => open('pay')}>Registrar pagamento</Button>
+            <div className="font-display text-3xl font-semibold tabular-nums text-white">{money(pending.reduce((s, i) => s + Number(i.balance), 0))}</div>
+            <div className="mt-1 text-xs text-mist/50">Já recebido no total: {money(totalReceived)}</div>
+            <Button className="mt-4 w-full" onClick={() => open('pay')}>Recebi pagamento</Button>
           </Card>
-          <Card title="Próxima gravação">
-            {(() => { const r = data.recs.filter((r) => r.recording_date >= today && r.status !== 'cancelada').at(-1); return r ? (
-              <div><div className="text-white">{fmtDate(r.recording_date, "EEEE, dd/MM")} às {hhmm(r.start_time)}</div><div className="text-sm text-mist/55">{r.recording_type}</div></div>
-            ) : <div className="text-sm text-mist/50">Nenhuma agendada</div>; })()}
-            <Button variant="secondary" className="mt-4 w-full" onClick={() => open('rec')}>Agendar gravação</Button>
-          </Card>
-          <Card title="Lembretes ativos">
-            <div className="font-display text-2xl font-semibold text-white">{data.reminders.filter((r) => r.active).length}</div>
-            <Button variant="secondary" className="mt-4 w-full" onClick={() => open('reminder')}>Novo lembrete</Button>
-          </Card>
-        </div>
-      )}
-
-      {tab === 'contrato' && (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Card title="Contrato atual" action={contract ? <Button size="sm" variant="secondary" onClick={() => open('contract', contract)}><Pencil className="h-3.5 w-3.5" /> Editar</Button> : null}>
-            {contract ? (
-              <dl className="grid grid-cols-2 gap-4 text-sm">
-                <div><dt className="text-xs text-mist/50">Pacote</dt><dd className="font-medium text-white">{contract.package_name}</dd></div>
-                <div><dt className="text-xs text-mist/50">Situação</dt><dd><Badge tone={contract.status === 'ativo' ? 'lime' : 'amber'}>{contract.status}</Badge></dd></div>
-                <div><dt className="text-xs text-mist/50">Valor original</dt><dd className="tabular-nums text-mist/70 line-through">{money(contract.original_price)}</dd></div>
-                <div><dt className="text-xs text-mist/50">Valor negociado</dt><dd className="font-display text-lg font-semibold tabular-nums text-lime">{money(contract.negotiated_price)}</dd></div>
-                <div className="col-span-2"><dt className="text-xs text-mist/50">Serviços incluídos</dt><dd className="mt-1 text-white">
-                  {contract.posts_per_week} posts/semana · {contract.reels_per_week} Reels/semana · {contract.stories_per_day} stories/dia ({contract.stories_weekdays.map((d) => WEEKDAYS_SHORT[d]).join(', ')})</dd></div>
-                <div><dt className="text-xs text-mist/50">Cobrança</dt><dd className="text-white">{contract.billing_frequency === 'mensal' ? `Mensal · dia ${contract.due_day}` : `Semanal · ${WEEKDAYS_LONG[contract.due_weekday]}`}</dd></div>
-                <div><dt className="text-xs text-mist/50">Início</dt><dd className="text-white">{fmtDate(contract.start_date)}</dd></div>
-                {contract.notes && <div className="col-span-2 text-mist/70">{contract.notes}</div>}
-              </dl>
-            ) : <Empty title="Nenhum contrato ativo" action={<Button onClick={() => open('contract')}><Plus className="h-4 w-4" /> Novo contrato</Button>} />}
-            {contract && <Button variant="ghost" size="sm" className="mt-4" onClick={() => open('contract')}><Repeat className="h-3.5 w-3.5" /> Trocar de pacote</Button>}
-          </Card>
-          <Card title="Histórico de valores">
-            {data.history.length === 0 ? <Empty title="Sem alterações" /> : (
-              <div className="divide-y divide-white/[0.06]">
-                {data.history.map((h) => (
-                  <div key={h.id} className="flex items-center justify-between py-2.5 text-sm">
-                    <div><div className="text-white">{h.old_price !== null ? <><span className="text-mist/50 line-through">{money(h.old_price)}</span> → </> : null}{money(h.new_price)}</div>
-                      <div className="text-xs text-mist/50">{h.reason}</div></div>
-                    <div className="text-xs text-mist/45">{format(new Date(h.changed_at), 'dd/MM/yyyy HH:mm')}</div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </Card>
-          {data.contracts.filter((x) => x.id !== contract?.id).length > 0 && (
-            <Card title="Contratos anteriores" className="lg:col-span-2">
-              {data.contracts.filter((x) => x.id !== contract?.id).map((x) => (
-                <div key={x.id} className="flex justify-between py-2 text-sm"><span className="text-white">{x.package_name} · {money(x.negotiated_price)}</span>
-                  <span className="text-mist/50">{fmtDate(x.start_date)} — {x.end_date ? fmtDate(x.end_date) : x.status}</span></div>
+          <Card title="Contato" className="lg:col-span-3">
+            <dl className="grid gap-4 sm:grid-cols-3">
+              {[['Responsável', c.contact_name], ['Telefone/WhatsApp', c.phone], ['Endereço', c.address]].map(([l, v]) => (
+                <div key={l as string}><dt className="text-xs text-mist/50">{l}</dt><dd className="mt-0.5 text-white">{v || <span className="text-mist/35">—</span>}</dd></div>
               ))}
-            </Card>
-          )}
+            </dl>
+            {c.notes && <div className="mt-4 whitespace-pre-wrap rounded-2xl bg-white/[0.03] p-3 text-sm text-mist/75 ring-1 ring-white/[0.05]">{c.notes}</div>}
+            <div className="mt-4 flex flex-wrap gap-3 text-sm">
+              {c.phone && <a className="inline-flex items-center gap-1 text-mist/65 hover:text-white" href={`tel:${c.phone}`}><Phone className="h-4 w-4" />Ligar</a>}
+              {c.address && <a className="inline-flex items-center gap-1 text-mist/65 hover:text-white" target="_blank" rel="noreferrer" href={`https://maps.apple.com/?q=${encodeURIComponent(c.address)}`}><MapPin className="h-4 w-4" />Abrir no mapa</a>}
+            </div>
+          </Card>
         </div>
       )}
 
@@ -245,39 +202,6 @@ export default function ClientDetail() {
         </div>
       )}
 
-      {tab === 'producao' && (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="flex flex-wrap gap-2 lg:col-span-2">
-            <Button onClick={() => open('content')}><Plus className="h-4 w-4" /> Conteúdo</Button>
-            <Button variant="secondary" onClick={() => open('content', { is_extra: true })}>Tarefa extra</Button>
-            <Button variant="secondary" onClick={() => open('delivery')}>Nova entrega</Button>
-          </div>
-          {[['Conteúdos previstos', data.contents.filter((x) => !['concluido', 'entregue', 'publicado'].includes(x.status))],
-            ['Conteúdos produzidos', data.contents.filter((x) => x.status === 'concluido')],
-            ['Publicações', data.contents.filter((x) => x.status === 'publicado' || x.status === 'entregue')]].map(([t, list]) => (
-            <Card key={t as string} title={`${t} (${(list as Content[]).length})`}>
-              {(list as Content[]).length === 0 ? <Empty title="Nada aqui" /> : (
-                <div className="divide-y divide-white/[0.06]">
-                  {(list as Content[]).slice(0, 30).map((x) => (
-                    <button key={x.id} onClick={() => open('content', x)} className="flex w-full items-center justify-between gap-2 py-2.5 text-left text-sm">
-                      <span className="truncate text-white">{CONTENT_TYPES[x.content_type]}{x.quantity > 1 ? ` ×${x.quantity}` : ''}{x.title ? ` · ${x.title}` : ''}{x.is_extra && <Badge tone="amber" className="ml-2">Extra</Badge>}</span>
-                      <span className="flex shrink-0 items-center gap-2"><span className="text-xs text-mist/45">{fmtDate(x.due_date, 'dd/MM')}</span><Badge tone={CONTENT_STATUS[x.status].tone}>{CONTENT_STATUS[x.status].label}</Badge></span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </Card>
-          ))}
-          <Card title={`Entregas (${data.deliveries.length})`}>
-            {data.deliveries.length === 0 ? <Empty title="Nenhuma entrega" /> : data.deliveries.map((d) => (
-              <button key={d.id} onClick={() => open('delivery', d)} className="flex w-full items-center justify-between py-2.5 text-left text-sm">
-                <span className="text-white">{d.title}</span><Badge tone={d.status === 'entregue' ? 'lime' : 'amber'}>{d.status === 'entregue' ? `Entregue ${fmtDate(d.delivered_at, 'dd/MM')}` : `Até ${fmtDate(d.due_date, 'dd/MM')}`}</Badge>
-              </button>
-            ))}
-          </Card>
-        </div>
-      )}
-
       {tab === 'lembretes' && (
         <Card title="Lembretes e tarefas recorrentes" action={<Button size="sm" onClick={() => open('reminder')}><Plus className="h-3.5 w-3.5" /> Lembrete</Button>}>
           {data.reminders.length === 0 ? <Empty title="Nenhum lembrete" text="Ex.: seg a sex às 08:00 — Publicar Stories." /> : (
@@ -292,23 +216,6 @@ export default function ClientDetail() {
               ))}
             </div>
           )}
-        </Card>
-      )}
-
-      {tab === 'historico' && (
-        <Card title="Alterações e atividades">
-          {data.activity.length === 0 ? <Empty title="Sem atividades" /> : (
-            <ol className="relative ml-2 border-l border-white/10">
-              {data.activity.map((a) => (
-                <li key={a.id} className="mb-4 ml-4">
-                  <span className="absolute -left-[5px] mt-1.5 h-2.5 w-2.5 rounded-full bg-lime" />
-                  <div className="text-sm text-white">{a.summary} <span className="text-mist/45">· {a.action}</span></div>
-                  <div className="text-xs text-mist/45">{format(new Date(a.created_at), 'dd/MM/yyyy HH:mm')}</div>
-                </li>
-              ))}
-            </ol>
-          )}
-          {c.notes && <div className="mt-2 border-t border-white/[0.06] pt-4"><div className="mb-1 text-xs text-mist/50">Observações</div><div className="whitespace-pre-wrap text-sm text-mist/80">{c.notes}</div></div>}
         </Card>
       )}
 

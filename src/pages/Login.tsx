@@ -41,7 +41,7 @@ export default function Login() {
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
-      <div className="relative hidden overflow-hidden bg-graphite lg:block">
+      <div className="dark-scope relative hidden overflow-hidden bg-graphite lg:block">
         <div className="grid-bg absolute inset-0" />
         <Mark className="absolute -bottom-24 -right-24 h-[520px] w-[520px] opacity-[0.07]" />
         <div className="relative flex h-full flex-col justify-between p-12">

@@ -3,15 +3,14 @@ import { useSearchParams } from 'react-router-dom';
 import { ChevronRight, Plus, ExternalLink, Check } from 'lucide-react';
 import { supabase, must } from '@/lib/supabase';
 import { useAsync, notifyDataChanged } from '@/hooks/useAsync';
-import { CONTENT_STATUS, CONTENT_TYPES, fmtDate, todayIso, weekStart, weekDates } from '@/lib/format';
+import { CONTENT_TYPES, fmtDate, todayIso, weekStart, weekDates, simpleStatus, SIMPLE_STATUS, type SimpleStatus } from '@/lib/format';
 import { weeklyProgress } from '@/lib/routine';
-import type { Client, Content, ContentStatus, ContentType, Contract, Delivery } from '@/lib/types';
+import type { Client, Content, ContentType, Contract, Delivery } from '@/lib/types';
 import { Badge, Button, Card, Empty, PageHeader, Progress, Select, Spinner, Tabs, useToast } from '@/components/ui';
 import { ContentModal, DeliveryModal } from '@/components/forms/OpsForms';
 import { addWeeks, format, parseISO } from 'date-fns';
 
 type Tab = 'progresso' | 'conteudos' | 'entregas';
-const FLOW: ContentStatus[] = ['pendente', 'em_producao', 'em_edicao', 'aguardando_aprovacao', 'concluido', 'entregue', 'publicado'];
 
 async function load() {
   const [clients, contracts, contents, deliveries] = await Promise.all([
@@ -28,7 +27,7 @@ export default function Production() {
   const [tab, setTab] = useState<Tab>((params.get('aba') as Tab) || 'progresso');
   const [ws, setWs] = useState(weekStart());
   const [client, setClient] = useState('');
-  const [status, setStatus] = useState<'abertos' | ContentStatus | 'todos'>('abertos');
+  const [status, setStatus] = useState<'abertos' | SimpleStatus | 'todos'>('abertos');
   const [type, setType] = useState<ContentType | ''>('');
   const [modal, setModal] = useState<null | { kind: 'content' | 'delivery'; item?: Content | Delivery | null; clientId?: string; defaults?: Partial<Content> }>(null);
   const { data, loading, reload, setData } = useAsync(load, []);
@@ -39,13 +38,14 @@ export default function Production() {
   const name = (id: string) => data?.clients.find((c) => c.id === id)?.name ?? '—';
   const filtered = useMemo(() => (data?.contents ?? []).filter((c) =>
     (!client || c.client_id === client) && (!type || c.content_type === type)
-    && (status === 'todos' || (status === 'abertos' ? c.status !== 'publicado' && c.status !== 'entregue' : c.status === status))), [data, client, type, status]);
+    && (status === 'todos' || (status === 'abertos' ? simpleStatus(c.status) !== 'publicado' : simpleStatus(c.status) === status))), [data, client, type, status]);
 
   async function advance(c: Content) {
-    const next = FLOW[Math.min(FLOW.length - 1, FLOW.indexOf(c.status) + 1)];
+    const next = SIMPLE_STATUS[simpleStatus(c.status)].next;
+    if (!next) return;
     setData((d) => d && { ...d, contents: d.contents.map((x) => (x.id === c.id ? { ...x, status: next } : x)) });
     const { error } = await supabase.from('contents').update({ status: next }).eq('id', c.id);
-    if (error) { toast(error.message, 'error'); reload(true); } else { toast(`${CONTENT_TYPES[c.content_type]} → ${CONTENT_STATUS[next].label}`); notifyDataChanged(); }
+    if (error) { toast(error.message, 'error'); reload(true); } else { toast(`${CONTENT_TYPES[c.content_type]} → ${SIMPLE_STATUS[simpleStatus(next)].label}`); notifyDataChanged(); }
   }
   async function deliver(d: Delivery) {
     must(await supabase.from('deliveries').update({ status: 'entregue', delivered_at: todayIso() }).eq('id', d.id));
@@ -119,8 +119,8 @@ export default function Production() {
             <Select value={client} onChange={(e) => setClient(e.target.value)}><option value="">Todos os clientes</option>{data.clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
             <Select value={type} onChange={(e) => setType(e.target.value as ContentType | '')}><option value="">Todos os tipos</option>{(Object.keys(CONTENT_TYPES) as ContentType[]).map((k) => <option key={k} value={k}>{CONTENT_TYPES[k]}</option>)}</Select>
             <Select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} className="col-span-2 sm:col-span-1">
-              <option value="abertos">Em aberto</option><option value="todos">Todos os status</option>
-              {FLOW.map((s) => <option key={s} value={s}>{CONTENT_STATUS[s].label}</option>)}
+              <option value="abertos">Ainda não publicados</option><option value="todos">Todos</option>
+              {(Object.keys(SIMPLE_STATUS) as SimpleStatus[]).map((k) => <option key={k} value={k}>{SIMPLE_STATUS[k].label}</option>)}
             </Select>
           </div>
           {filtered.length === 0 ? <Empty title="Nenhum conteúdo" action={<Button onClick={() => setModal({ kind: 'content', clientId: client })}><Plus className="h-4 w-4" /> Novo conteúdo</Button>} /> : (
@@ -137,10 +137,10 @@ export default function Production() {
                       </div>
                       <div className="mt-1 truncate text-xs text-mist/55">{c.title ?? 'Sem título'} · <span className={late ? 'text-red-300' : ''}>{c.due_date ? `prev. ${fmtDate(c.due_date, 'dd/MM')}` : 'sem data'}</span></div>
                     </button>
-                    <Badge tone={CONTENT_STATUS[c.status].tone} className="hidden sm:inline-flex">{CONTENT_STATUS[c.status].label}</Badge>
+                    <Badge tone={SIMPLE_STATUS[simpleStatus(c.status)].tone}>{SIMPLE_STATUS[simpleStatus(c.status)].label}</Badge>
                     {c.status !== 'publicado' && (
-                      <Button size="sm" variant="secondary" onClick={() => advance(c)} title="Avançar status">
-                        <span className="sm:hidden">{CONTENT_STATUS[c.status].label}</span><ChevronRight className="h-4 w-4" />
+                      <Button size="sm" onClick={() => advance(c)} title="Avançar">
+                        {simpleStatus(c.status) === 'afazer' ? 'Pronto' : 'Publicar'}<ChevronRight className="h-4 w-4" />
                       </Button>
                     )}
                   </div>

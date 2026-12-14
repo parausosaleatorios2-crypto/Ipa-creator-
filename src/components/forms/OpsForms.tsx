@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase, must } from '@/lib/supabase';
-import { todayIso, CONTENT_STATUS, CONTENT_TYPES, hhmm, fmtDate } from '@/lib/format';
+import { todayIso, CONTENT_TYPES, hhmm, fmtDate, simpleStatus, SIMPLE_STATUS, type SimpleStatus } from '@/lib/format';
 import type { Content, ContentStatus, ContentType, Delivery, Frequency, Recording, RecordingStatus, Reminder } from '@/lib/types';
 import { Button, DayPicker, Field, Input, Modal, Select, Tabs, Textarea, Toggle, useToast, useConfirm } from '@/components/ui';
 import { notifyDataChanged, useAsync } from '@/hooks/useAsync';
@@ -136,10 +136,9 @@ export function ContentModal({ open, onClose, content, clientId, defaults }:
           <Field label="Data prevista"><Input type="date" value={f.due_date} onChange={(e) => set('due_date', e.target.value)} /></Field>
           <Field label="Quantidade" hint={f.content_type === 'stories' ? 'Ex.: 3 stories' : undefined}><Input type="number" min={1} value={f.quantity} onChange={(e) => set('quantity', +e.target.value)} /></Field>
         </div>
-        <Field label="Status">
-          <Select value={f.status} onChange={(e) => set('status', e.target.value as ContentStatus)}>
-            {(Object.keys(CONTENT_STATUS) as ContentStatus[]).map((k) => <option key={k} value={k}>{CONTENT_STATUS[k].label}</option>)}
-          </Select>
+        <Field label="Situação">
+          <Tabs value={simpleStatus(f.status)} onChange={(v) => set('status', SIMPLE_STATUS[v].db)}
+            items={(Object.keys(SIMPLE_STATUS) as SimpleStatus[]).map((k) => ({ value: k, label: SIMPLE_STATUS[k].label }))} />
         </Field>
         {deliveries && deliveries.length > 0 && (
           <Field label="Entrega vinculada" optional>

@@ -45,9 +45,9 @@ describe('Resumo financeiro', () => {
 
   it('separa recebido de previsto, pendente e atrasado', () => {
     const s = summarize(
-      [inv('v1', 'Paula', 420), inv('v2', 'Signorelli', 650, 'mensal', 'Profissional'), inv('v3', 'Paula', 450, 'avulsa')],
-      [inst('i1', 'v1', 'Paula', 420, '2026-12-10', 420, 'pago'), inst('i2', 'v2', 'Signorelli', 650, '2026-12-05', 0, 'atrasado'),
-        inst('i3', 'v3', 'Paula', 450, '2026-12-20', 100, 'parcial')],
+      [inv('v1', 'Ana', 420), inv('v2', 'Bem-Estar', 650, 'mensal', 'Profissional'), inv('v3', 'Ana', 450, 'avulsa')],
+      [inst('i1', 'v1', 'Ana', 420, '2026-12-10', 420, 'pago'), inst('i2', 'v2', 'Bem-Estar', 650, '2026-12-05', 0, 'atrasado'),
+        inst('i3', 'v3', 'Ana', 450, '2026-12-20', 100, 'parcial')],
       [pay('p1', 'i1', 420, '2026-12-09'), pay('p2', 'i3', 100, '2026-12-12')],
       '2026-12-01', '2026-12-31', '2026-12-14');
     expect(s.faturamento).toBe(1520);
@@ -56,7 +56,7 @@ describe('Resumo financeiro', () => {
     expect(s.pendente).toBe(350);
     expect(s.atrasado).toBe(650);
     expect(s.porPacote.find((g) => g.key === 'avulsa')?.previsto).toBe(450);
-    expect(s.porCliente.find((g) => g.label === 'Paula')).toMatchObject({ previsto: 870, recebido: 520 });
+    expect(s.porCliente.find((g) => g.label === 'Ana')).toMatchObject({ previsto: 870, recebido: 520 });
   });
 });
 

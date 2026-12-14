@@ -65,13 +65,13 @@ export function ClientForm({ open, onClose, client, onSaved }: { open: boolean; 
         <Button className="flex-1" loading={busy} onClick={save}>Salvar</Button></>}>
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save(); }}>
         <Field label="Nome do estabelecimento" required error={errors.name}>
-          <Input autoFocus value={f.name} invalid={!!errors.name} onChange={(e) => set('name', e.target.value)} placeholder="Ex.: Paula Lanches" />
+          <Input autoFocus value={f.name} invalid={!!errors.name} onChange={(e) => set('name', e.target.value)} placeholder="Ex.: Restaurante Sabor da Casa" />
         </Field>
         <Field label="Nome do responsável" required error={errors.contact_name}>
-          <Input value={f.contact_name} invalid={!!errors.contact_name} onChange={(e) => set('contact_name', e.target.value)} placeholder="Ex.: Paula" />
+          <Input value={f.contact_name} invalid={!!errors.contact_name} onChange={(e) => set('contact_name', e.target.value)} placeholder="Ex.: Ana Souza" />
         </Field>
         <Field label="Instagram do estabelecimento" required error={errors.instagram}>
-          <Input value={f.instagram} invalid={!!errors.instagram} onChange={(e) => set('instagram', e.target.value)} placeholder="@paulalanches"
+          <Input value={f.instagram} invalid={!!errors.instagram} onChange={(e) => set('instagram', e.target.value)} placeholder="@seuestabelecimento"
             autoCapitalize="none" autoCorrect="off" />
         </Field>
 

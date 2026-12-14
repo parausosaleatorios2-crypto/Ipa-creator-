@@ -5,12 +5,11 @@ import { ptBR } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight, HandCoins, Camera, FilePlus2, RefreshCw, CheckCheck } from 'lucide-react';
 import { supabase, must } from '@/lib/supabase';
 import { useAsync, notifyDataChanged } from '@/hooks/useAsync';
-import { money, todayIso, iso, cap, PAYMENT_METHODS, fmtDate } from '@/lib/format';
+import { money, todayIso, iso, cap } from '@/lib/format';
 import { summarize } from '@/lib/finance';
 import type { InstallmentRow, InstallmentStatus, Invoice, Payment } from '@/lib/types';
-import { Button, Card, Empty, IconButton, PageHeader, Select, Spinner, Stat, Tabs, useToast, useConfirm } from '@/components/ui';
+import { Button, Card, Empty, IconButton, PageHeader, Select, Spinner, Tabs, useToast, useConfirm } from '@/components/ui';
 import { CaptureModal, ExtraChargeModal, InstallmentLine, InvoiceEditor, PaymentModal } from '@/components/forms/FinanceForms';
-import { BarChart, HBars } from '@/components/Charts';
 
 type InvJ = Invoice & { contracts: { package_name: string } | null; clients: { name: string } | null };
 
@@ -51,12 +50,6 @@ export default function Finance() {
   const clients = useMemo(() => [...new Map((data?.inst ?? []).map((i) => [i.client_id, i.client_name])).entries()].sort((a, b) => a[1].localeCompare(b[1])), [data]);
   const list = (data?.inst ?? []).filter((i) => (status === 'todas' || i.status === status) && (!client || i.client_id === client));
 
-  const history = useMemo(() => Array.from({ length: 6 }, (_, k) => {
-    const m = iso(subMonths(parseISO(month), 5 - k)).slice(0, 7);
-    return { label: format(parseISO(m + '-01'), 'MMM', { locale: ptBR }),
-      a: (data?.hist ?? []).filter((h) => h.due_date.startsWith(m)).reduce((s, h) => s + Number(h.amount), 0),
-      b: (data?.histPay ?? []).filter((h) => h.paid_at.startsWith(m)).reduce((s, h) => s + Number(h.amount), 0) };
-  }), [data, month]);
 
   async function quickPay(i: InstallmentRow) {
     if (!(await confirm(`Marcar ${i.client_name} — ${i.label ?? ''} como pago (${money(i.balance)} via Pix, hoje)?`, false))) return;
@@ -70,65 +63,59 @@ export default function Finance() {
     } catch (e) { toast((e as Error).message, 'error'); }
   }
 
+  const open = list.filter((i) => i.status !== 'pago');
+  const paid = list.filter((i) => i.status === 'pago');
+  const shown = status === 'pago' ? paid : open;
+
   return (
     <div>
-      <PageHeader title="Financeiro" subtitle="Cobranças, recebimentos e previsões"
-        actions={<>
-          <Button variant="secondary" onClick={() => setModal({ kind: 'capture' })}><Camera className="h-4 w-4" /> Captação avulsa</Button>
-          <Button variant="secondary" onClick={() => setModal({ kind: 'extra' })}><FilePlus2 className="h-4 w-4" /> Cobrança extra</Button>
-          <Button onClick={() => setModal({ kind: 'pay' })}><HandCoins className="h-4 w-4" /> Registrar pagamento</Button>
-        </>} />
+      <PageHeader title="Financeiro" actions={<Button onClick={() => setModal({ kind: 'pay' })}><HandCoins className="h-4 w-4" /> Recebi pagamento</Button>} />
 
       <div className="mb-4 flex items-center gap-1">
         <IconButton label="Mês anterior" onClick={() => setMonth(iso(subMonths(parseISO(month), 1)))}><ChevronLeft className="h-5 w-5" /></IconButton>
+        <div className="flex-1 text-center font-display text-lg font-semibold text-white">{cap(format(parseISO(month), "MMMM 'de' yyyy", { locale: ptBR }))}</div>
         <IconButton label="Próximo mês" onClick={() => setMonth(iso(addMonths(parseISO(month), 1)))}><ChevronRight className="h-5 w-5" /></IconButton>
-        <div className="ml-2 font-display text-lg font-semibold text-white">{cap(format(parseISO(month), "MMMM 'de' yyyy", { locale: ptBR }))}</div>
-        <Button size="sm" variant="ghost" className="ml-auto" onClick={generate}><RefreshCw className="h-3.5 w-3.5" /> Gerar cobranças do mês</Button>
       </div>
 
       {loading && !data ? <Spinner /> : !data || !fin ? null : (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-            <Stat label="Faturamento do mês" value={money(fin.faturamento)} accent />
-            <Stat label="Receita prevista" value={money(fin.previsto)} hint="vencimentos no mês" />
-            <Stat label="Total recebido" value={money(fin.recebido)} hint={fin.previsto ? `${Math.round((fin.recebido / fin.previsto) * 100)}% do previsto` : undefined} />
-            <Stat label="Total pendente" value={money(fin.pendente)} hint="a vencer" />
-            <Stat label="Total atrasado" value={money(fin.atrasado)} hint="vencido e não pago" onClick={() => setStatus('atrasado')} />
-          </div>
-
-          <div className="grid gap-4 lg:grid-cols-3">
-            <Card className="lg:col-span-2" title="Parcelas" action={<span className="text-xs text-mist/45">{list.length} itens</span>}>
-              <div className="mb-3 flex flex-col gap-2 sm:flex-row">
-                <Tabs value={status} onChange={setStatus} items={[{ value: 'todas', label: 'Todas' }, { value: 'pendente', label: 'Pendentes' }, { value: 'parcial', label: 'Parciais' }, { value: 'atrasado', label: 'Atrasadas' }, { value: 'pago', label: 'Pagas' }]} />
-                <Select value={client} onChange={(e) => setClient(e.target.value)} className="sm:max-w-[220px]"><option value="">Todos os clientes</option>{clients.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</Select>
-              </div>
-              {list.length === 0 ? <Empty title="Nada por aqui" text={data.inst.length ? 'Nenhuma parcela com esse filtro.' : 'Cadastre contratos para gerar as cobranças automaticamente.'} /> : (
-                <div className="divide-y divide-white/[0.06]">
-                  {list.map((i) => (
-                    <div key={i.id} className="flex items-center gap-2">
-                      <div className="min-w-0 flex-1"><InstallmentLine i={i} onPay={() => setModal({ kind: 'pay', inst: i })} onEdit={() => setModal({ kind: 'invoice', invoiceId: i.invoice_id })} /></div>
-                      {i.status !== 'pago' && <IconButton label="Marcar como pago" onClick={() => quickPay(i)}><CheckCheck className="h-4 w-4" /></IconButton>}
-                    </div>
-                  ))}
+          <Card>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {([['Recebido', fin.recebido, 'text-lime'], ['A receber', fin.pendente, 'text-white'], ['Atrasado', fin.atrasado, fin.atrasado > 0 ? 'text-red-300' : 'text-white']] as const).map(([l, v, c]) => (
+                <div key={l} className="flex items-baseline justify-between sm:block">
+                  <div className="text-sm text-mist/65">{l}</div>
+                  <div className={`font-display text-2xl font-semibold tabular-nums sm:mt-1 sm:text-3xl ${c}`}>{money(v)}</div>
                 </div>
-              )}
-            </Card>
-
-            <div className="space-y-4">
-              <Card title="Histórico mensal">
-                <BarChart data={history} height={140} />
-                <div className="mt-3 flex gap-4 text-xs text-mist/55"><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-white/25" />Previsto</span><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-lime" />Recebido</span></div>
-              </Card>
-              <Card title="Últimos recebimentos">
-                {data.payments.length === 0 ? <div className="text-sm text-mist/45">Nenhum neste mês</div> : data.payments.slice(0, 8).map((p) => (
-                  <div key={p.id} className="flex justify-between py-1.5 text-sm"><span className="truncate text-mist/80">{p.clients?.name} <span className="text-mist/40">· {PAYMENT_METHODS[p.method]} · {fmtDate(p.paid_at, 'dd/MM')}</span></span><span className="tabular-nums text-lime">{money(p.amount)}</span></div>
-                ))}
-              </Card>
+              ))}
             </div>
+          </Card>
 
-            <Card title="Receita por cliente"><HBars data={fin.porCliente.map((g) => ({ label: g.label, value: g.previsto, sub: g.recebido }))} /></Card>
-            <Card title="Receita por pacote"><HBars data={fin.porPacote.map((g) => ({ label: g.label, value: g.previsto, sub: g.recebido }))} /></Card>
-            <Card title="Legenda"><p className="text-sm text-mist/60"><span className="text-white">Barra clara</span>: valor previsto. <span className="text-lime">Verde</span>: valor já recebido. Valores negociados são sempre usados nos cálculos.</p></Card>
+          <Card>
+            <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <Tabs value={status === 'pago' ? 'pago' : 'todas'} onChange={(v) => setStatus(v)}
+                items={[{ value: 'todas', label: `A receber (${open.length})` }, { value: 'pago', label: `Pagos (${paid.length})` }]} />
+              {clients.length > 1 && <Select value={client} onChange={(e) => setClient(e.target.value)} className="sm:max-w-[220px]"><option value="">Todos os clientes</option>{clients.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</Select>}
+            </div>
+            {shown.length === 0 ? (
+              <Empty title={status === 'pago' ? 'Nenhum pagamento neste mês' : 'Nada a receber 🎉'}
+                text={data.inst.length ? undefined : 'As cobranças aparecem aqui sozinhas quando o cliente tem um pacote.'} />
+            ) : (
+              <div className="divide-y divide-white/[0.06]">
+                {shown.map((i) => (
+                  <div key={i.id} role="button" tabIndex={0} className="cursor-pointer" onClick={() => setModal({ kind: i.status === 'pago' ? 'invoice' : 'pay', inst: i, invoiceId: i.invoice_id })}>
+                    <InstallmentLine i={i} action={i.status !== 'pago' && (
+                      <Button size="sm" onClick={(e) => { e.stopPropagation(); quickPay(i); }}><CheckCheck className="h-3.5 w-3.5" /> Recebi</Button>
+                    )} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+
+          <div className="flex flex-wrap justify-center gap-2 pt-1">
+            <Button variant="ghost" size="sm" onClick={() => setModal({ kind: 'capture' })}><Camera className="h-3.5 w-3.5" /> Captação avulsa</Button>
+            <Button variant="ghost" size="sm" onClick={() => setModal({ kind: 'extra' })}><FilePlus2 className="h-3.5 w-3.5" /> Cobrança extra</Button>
+            <Button variant="ghost" size="sm" onClick={generate}><RefreshCw className="h-3.5 w-3.5" /> Atualizar cobranças</Button>
           </div>
         </div>
       )}

@@ -60,7 +60,7 @@ export function Stat({ label, value, hint, accent, icon, onClick }: { label: str
         <span className="line-clamp-2">{label}</span>
         {icon && <span className={clsx('hidden h-8 w-8 shrink-0 place-items-center rounded-full sm:grid', accent ? 'bg-graphite/10' : 'bg-lime/10 text-lime')}>{icon}</span>}
       </div>
-      <div className={clsx('mt-3 font-display text-[26px] font-semibold leading-none tabular-nums sm:text-[30px]', accent ? 'text-graphite' : 'text-white')}>{value}</div>
+      <div className={clsx('mt-3 whitespace-nowrap font-display text-[clamp(18px,5.4vw,30px)] font-semibold leading-none tabular-nums', accent ? 'text-graphite' : 'text-white')}>{value}</div>
       {hint && <div className={clsx('mt-2 text-xs', accent ? 'text-graphite/70' : 'text-mist/50')}>{hint}</div>}
     </button>
   );
@@ -91,7 +91,7 @@ export function Textarea({ className, ...p }: TextareaHTMLAttributes<HTMLTextAre
 }
 export function Select({ className, children, ...p }: SelectHTMLAttributes<HTMLSelectElement>) {
   return <select {...p} className={clsx(inputCls, 'h-12 appearance-none bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-9', className)}
-    style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E8EBE7' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}>{children}</select>;
+    style={{ backgroundImage: 'var(--chev)' }}>{children}</select>;
 }
 export function MoneyInput({ value, onChange, ...p }: { value: number | ''; onChange: (v: number | '') => void } & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
   return (
@@ -106,7 +106,7 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
   return (
     <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className="inline-flex items-center gap-2.5">
       <span className={clsx('relative h-6 w-11 rounded-full transition', checked ? 'bg-lime' : 'bg-white/15')}>
-        <span className={clsx('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition', checked ? 'left-[22px] bg-graphite' : 'left-0.5')} />
+        <span className={clsx('absolute top-0.5 h-5 w-5 rounded-full bg-[#fff] shadow transition', checked ? 'left-[22px] !bg-graphite' : 'left-0.5')} />
       </span>
       {label && <span className="text-sm text-mist/85">{label}</span>}
     </button>
@@ -158,11 +158,11 @@ export function Progress({ value, max, className }: { value: number; max: number
 export function Ring({ value, max, size = 64 }: { value: number; max: number; size?: number }) {
   const pct = max > 0 ? Math.min(1, value / max) : 0; const r = 26; const c = 2 * Math.PI * r;
   return (
-    <svg viewBox="0 0 64 64" width={size} height={size}>
-      <circle cx="32" cy="32" r={r} stroke="rgba(255,255,255,.1)" strokeWidth="7" fill="none" />
+    <svg viewBox="0 0 64 64" width={size} height={size} className="text-white">
+      <circle cx="32" cy="32" r={r} stroke="currentColor" strokeOpacity=".12" strokeWidth="7" fill="none" />
       <circle cx="32" cy="32" r={r} stroke="#B8F23B" strokeWidth="7" fill="none" strokeLinecap="round"
         strokeDasharray={c} strokeDashoffset={c * (1 - pct)} transform="rotate(-90 32 32)" />
-      <text x="32" y="37" textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff">{Math.round(pct * 100)}%</text>
+      <text x="32" y="37" textAnchor="middle" fontSize="14" fontWeight="700" fill="currentColor">{Math.round(pct * 100)}%</text>
     </svg>
   );
 }
@@ -173,7 +173,7 @@ export function Tabs<T extends string>({ value, onChange, items, className }: { 
     <div className={clsx('no-scrollbar flex gap-1 overflow-x-auto rounded-full bg-black/25 p-1 ring-1 ring-white/[0.07]', className)}>
       {items.map((it) => (
         <button key={it.value} type="button" onClick={() => onChange(it.value)}
-          className={clsx('whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition duration-200',
+          className={clsx('flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold transition duration-200',
             value === it.value ? 'bg-lime text-graphite shadow-glow' : 'text-mist/65 hover:text-white')}>
           {it.label}
         </button>
@@ -193,8 +193,8 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade" onClick={onClose} />
-      <div className={clsx('relative flex max-h-[92dvh] w-full flex-col rounded-t-[28px] bg-[#1B1E1C]/95 shadow-lift ring-1 ring-white/10 backdrop-blur-2xl animate-sheet sm:rounded-[28px]', wide ? 'sm:max-w-2xl' : 'sm:max-w-lg')}>
+      <div className="absolute inset-0 bg-[#000]/50 backdrop-blur-sm animate-fade" onClick={onClose} />
+      <div className={clsx('relative flex max-h-[92dvh] w-full flex-col rounded-t-[28px] bg-panel/95 shadow-lift ring-1 ring-white/10 backdrop-blur-2xl animate-sheet sm:rounded-[28px]', wide ? 'sm:max-w-2xl' : 'sm:max-w-lg')}>
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
         <header className="flex items-center justify-between px-5 pb-2 pt-3 sm:pt-5">
           <h2 className="font-display text-xl font-semibold text-white">{title}</h2>
@@ -261,7 +261,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div className="pointer-events-none fixed inset-x-0 top-[max(12px,env(safe-area-inset-top))] z-[60] flex flex-col items-center gap-2 px-4">
         {items.map((t) => (
           <div key={t.id} className={clsx('pointer-events-auto max-w-md rounded-2xl px-4 py-3 text-sm font-medium shadow-xl animate-sheet',
-            t.tone === 'ok' ? 'bg-lime text-graphite' : 'bg-red-500 text-white')}>{t.text}</div>
+            t.tone === 'ok' ? 'bg-lime text-graphite' : 'bg-red-500 text-[#fff]')}>{t.text}</div>
         ))}
       </div>
     </ToastCtx.Provider>

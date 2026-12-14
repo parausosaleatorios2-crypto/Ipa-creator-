@@ -1,29 +1,29 @@
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
-import { LayoutDashboard, Users, CalendarDays, Clapperboard, ListChecks, Wallet, BarChart3, Settings, Bell, MoreHorizontal, AlarmClock, Package, LogOut } from 'lucide-react';
+import { House, Users, CalendarDays, Clapperboard, ListChecks, Wallet, BarChart3, Settings, Bell, MoreHorizontal, AlarmClock, LogOut, Sun, Moon } from 'lucide-react';
 import { Logo } from './Logo';
 import { Modal } from './ui';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { initNativePushRouting } from '@/lib/push';
+import { useTheme } from '@/lib/theme';
 
+// Menu simples: 4 telas principais + "Mais"
 export const NAV = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/', label: 'Início', icon: House, end: true },
   { to: '/clientes', label: 'Clientes', icon: Users },
   { to: '/agenda', label: 'Agenda', icon: CalendarDays },
-  { to: '/producao', label: 'Produção', icon: Clapperboard },
-  { to: '/rotina', label: 'Rotina da Semana', icon: ListChecks },
-  { to: '/financeiro', label: 'Financeiro', icon: Wallet },
-  { to: '/relatorios', label: 'Relatórios', icon: BarChart3 },
-  { to: '/configuracoes', label: 'Configurações', icon: Settings },
+  { to: '/lembretes', label: 'Lembretes', icon: AlarmClock },
 ];
 const EXTRA = [
-  { to: '/lembretes', label: 'Lembretes', icon: AlarmClock },
-  { to: '/pacotes', label: 'Pacotes e serviços', icon: Package },
-  { to: '/notificacoes', label: 'Notificações', icon: Bell },
+  { to: '/financeiro', label: 'Financeiro', icon: Wallet },
+  { to: '/rotina', label: 'Rotina', icon: ListChecks },
+  { to: '/producao', label: 'Produção', icon: Clapperboard },
+  { to: '/relatorios', label: 'Relatórios', icon: BarChart3 },
+  { to: '/configuracoes', label: 'Ajustes', icon: Settings },
 ];
-const MOBILE_MAIN = ['/', '/clientes', '/agenda', '/rotina'];
+const MOBILE_MAIN = NAV.map((n) => n.to);
 
 function useUnread() {
   const [n, setN] = useState(0);
@@ -41,6 +41,13 @@ export default function Layout() {
   const loc = useLocation();
   const nav = useNavigate();
   const unread = useUnread();
+  const [theme, setTheme] = useTheme();
+  const themeBtn = (
+    <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="Trocar tema"
+      className="grid h-10 w-10 place-items-center rounded-full text-mist/70 hover:bg-white/10 hover:text-white">
+      {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+    </button>
+  );
 
   // Mensagens do Service Worker (toque na notificação com app aberto)
   useEffect(() => {
@@ -66,7 +73,7 @@ export default function Layout() {
     <div className="min-h-dvh lg:pl-[256px]">
       {/* Menu lateral (computador) */}
       <aside className="glass fixed inset-y-3 left-3 z-30 hidden w-[232px] flex-col rounded-[28px] ring-1 ring-white/[0.07] lg:flex">
-        <div className="flex items-center justify-between px-5 py-6"><Logo />{bell}</div>
+        <div className="flex items-center justify-between px-5 py-6"><Logo /><div className="flex">{themeBtn}{bell}</div></div>
         <nav className="flex-1 space-y-0.5 overflow-y-auto px-3">
           {NAV.map((i) => (
             <NavLink key={i.to} to={i.to} end={i.end}
@@ -75,7 +82,7 @@ export default function Layout() {
               <i.icon className="h-[18px] w-[18px]" strokeWidth={2.2} />{i.label}
             </NavLink>
           ))}
-          <div className="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-mist/35">Atalhos</div>
+          <div className="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-mist/35">Mais</div>
           {EXTRA.map((i) => (
             <NavLink key={i.to} to={i.to}
               className={({ isActive }) => clsx('flex items-center gap-3 rounded-full px-3.5 py-2 text-sm transition',
@@ -97,8 +104,8 @@ export default function Layout() {
       </aside>
 
       {/* Barra superior (celular) */}
-      <header className="pt-safe sticky top-0 z-30 border-b border-white/[0.05] bg-[#111312]/70 backdrop-blur-2xl lg:hidden">
-        <div className="flex h-14 items-center justify-between px-4"><Logo sub={false} />{bell}</div>
+      <header className="pt-safe sticky top-0 z-30 border-b border-white/[0.05] bg-canvas/75 backdrop-blur-2xl lg:hidden">
+        <div className="flex h-14 items-center justify-between px-4"><Logo sub={false} /><div className="flex">{themeBtn}{bell}</div></div>
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pb-32 pt-5 sm:px-6 lg:px-10 lg:pb-12 lg:pt-10">
@@ -107,16 +114,16 @@ export default function Layout() {
 
       {/* Barra inferior (celular) */}
       <nav className="fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-30 lg:hidden">
-        <div className="grid grid-cols-5 rounded-full bg-[#1B1E1C]/85 p-1.5 shadow-lift ring-1 ring-white/10 backdrop-blur-2xl">
+        <div className="grid grid-cols-5 rounded-full bg-panel/90 p-1.5 shadow-lift ring-1 ring-white/10 backdrop-blur-2xl">
           {NAV.filter((n) => MOBILE_MAIN.includes(n.to)).map((i) => (
             <NavLink key={i.to} to={i.to} end={i.end}
               className={({ isActive }) => clsx('flex flex-col items-center gap-0.5 rounded-full py-2 text-[10px] font-semibold transition duration-200',
                 isActive ? 'bg-lime text-graphite shadow-glow' : 'text-mist/55')}>
-              <i.icon className="h-[20px] w-[20px]" strokeWidth={2.2} />{i.label === 'Rotina da Semana' ? 'Rotina' : i.label === 'Dashboard' ? 'Início' : i.label}
+              <i.icon className="h-[20px] w-[20px]" strokeWidth={2.2} />{i.label}
             </NavLink>
           ))}
           <button onClick={() => setMore(true)} className={clsx('flex flex-col items-center gap-0.5 rounded-full py-2 text-[10px] font-semibold',
-            !MOBILE_MAIN.includes(loc.pathname) && loc.pathname !== '/' ? 'text-lime' : 'text-mist/55')}>
+            EXTRA.some((e) => loc.pathname.startsWith(e.to)) ? 'text-lime' : 'text-mist/55')}>
             <MoreHorizontal className="h-[20px] w-[20px]" strokeWidth={2.2} />Mais
           </button>
         </div>
@@ -124,7 +131,7 @@ export default function Layout() {
 
       <Modal open={more} onClose={() => setMore(false)} title="Menu">
         <div className="grid grid-cols-3 gap-2 pb-2">
-          {[...NAV.filter((n) => !MOBILE_MAIN.includes(n.to)), ...EXTRA].map((i) => (
+          {EXTRA.map((i) => (
             <NavLink key={i.to} to={i.to}
               className={({ isActive }) => clsx('flex flex-col items-center gap-2 rounded-3xl p-3.5 text-center text-xs font-semibold ring-1 transition',
                 isActive ? 'bg-lime text-graphite ring-lime shadow-glow' : 'bg-white/[0.04] text-mist/80 ring-white/[0.06]')}>

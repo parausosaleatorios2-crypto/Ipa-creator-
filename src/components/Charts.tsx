@@ -48,18 +48,18 @@ export function HBars({ data, format = money }: { data: { label: string; value: 
 export function Donut({ parts, size = 140 }: { parts: { label: string; value: number; color: string }[]; size?: number }) {
   const total = parts.reduce((s, p) => s + p.value, 0); const r = 52; const c = 2 * Math.PI * r; let acc = 0;
   return (
-    <div className="flex items-center gap-5">
-      <svg viewBox="0 0 140 140" width={size} height={size} className="shrink-0">
-        <circle cx="70" cy="70" r={r} stroke="rgba(255,255,255,.08)" strokeWidth="16" fill="none" />
+    <div className="flex flex-col items-center gap-5 sm:flex-row">
+      <svg viewBox="0 0 140 140" width={size} height={size} className="shrink-0 text-white">
+        <circle cx="70" cy="70" r={r} stroke="currentColor" strokeOpacity=".1" strokeWidth="16" fill="none" />
         {total > 0 && parts.map((p, i) => {
           const len = (p.value / total) * c; const el = (
             <circle key={i} cx="70" cy="70" r={r} stroke={p.color} strokeWidth="16" fill="none" strokeDasharray={`${len} ${c - len}`} strokeDashoffset={-acc} transform="rotate(-90 70 70)" />);
           acc += len; return el;
         })}
-        <text x="70" y="66" textAnchor="middle" fontSize="11" fill="#E8EBE7" opacity=".55">Total</text>
-        <text x="70" y="84" textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff">{money(total).replace(',00', '')}</text>
+        <text x="70" y="66" textAnchor="middle" fontSize="11" fill="currentColor" opacity=".55">Total</text>
+        <text x="70" y="84" textAnchor="middle" fontSize="14" fontWeight="700" fill="currentColor">{money(total).replace(',00', '')}</text>
       </svg>
-      <div className="space-y-2 text-sm">
+      <div className="w-full min-w-0 space-y-2 text-sm">
         {parts.map((p) => (
           <div key={p.label} className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: p.color }} />
             <span className="text-mist/70">{p.label}</span><span className="ml-auto pl-3 tabular-nums text-white">{money(p.value)}</span></div>

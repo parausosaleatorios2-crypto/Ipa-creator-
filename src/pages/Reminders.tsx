@@ -67,7 +67,7 @@ export default function Reminders() {
         <option value="">Todos</option>{data?.clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
       </Select>
       {loading && !data ? <Spinner /> : list.length === 0 ? (
-        <Empty title="Nenhum lembrete" text="Ex.: Paula Lanches · segunda a sexta · 08:00 · Publicar Stories" action={<Button onClick={() => setModal({})}><Plus className="h-4 w-4" /> Criar lembrete</Button>} />
+        <Empty title="Nenhum lembrete" text="Ex.: Restaurante Sabor da Casa · segunda a sexta · 08:00 · Stories" action={<Button onClick={() => setModal({})}><Plus className="h-4 w-4" /> Criar lembrete</Button>} />
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {list.map((r) => (

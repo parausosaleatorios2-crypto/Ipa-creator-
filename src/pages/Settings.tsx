@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { Download, Upload, Package, ShieldCheck } from 'lucide-react';
+import { Download, Upload, Package, ShieldCheck, Sun, Moon, LogOut } from 'lucide-react';
 import { supabase, must } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { notifyDataChanged } from '@/hooks/useAsync';
-import { WEEKDAYS_LONG, hhmm } from '@/lib/format';
+import { hhmm } from '@/lib/format';
 import type { Profile } from '@/lib/types';
-import { Button, Card, Field, Input, PageHeader, Select, Toggle, useToast, useConfirm } from '@/components/ui';
+import { Button, Card, Field, Input, PageHeader, useToast, useConfirm } from '@/components/ui';
 import { PushCard } from '@/components/PushCard';
-import { Logo } from '@/components/Logo';
+import { useTheme } from '@/lib/theme';
 
 const BACKUP_TABLES = ['packages', 'clients', 'contracts', 'invoices', 'installments', 'payments', 'captures', 'recordings', 'deliveries', 'contents', 'tasks', 'reminders'] as const;
 
 export default function Settings() {
-  const { profile, refreshProfile, session } = useAuth();
+  const { profile, refreshProfile, session, signOut } = useAuth();
+  const [theme, setTheme] = useTheme();
   const [p, setP] = useState<Profile | null>(profile);
   const [busy, setBusy] = useState(false);
   const [pwd, setPwd] = useState({ a: '', b: '' });
@@ -33,7 +34,7 @@ export default function Settings() {
     try {
       const { id, ...rest } = p!;
       must(await supabase.from('profiles').update(rest).eq('id', id));
-      await refreshProfile(); toast('Configurações salvas');
+      await refreshProfile(); toast('Salvo ✓');
     } catch (e) { toast((e as Error).message, 'error'); } finally { setBusy(false); }
   }
   async function changePassword() {
@@ -85,66 +86,50 @@ export default function Settings() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Configurações" actions={<Button loading={busy} onClick={saveProfile}>Salvar alterações</Button>} />
+      <PageHeader title="Ajustes" />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Dados da conta">
+        <Card title="Aparência">
+          <div className="grid grid-cols-2 gap-2">
+            {([['light', 'Claro', Sun], ['dark', 'Escuro', Moon]] as const).map(([v, l, Icon]) => (
+              <button key={v} onClick={() => setTheme(v)}
+                className={`flex flex-col items-center gap-2 rounded-3xl py-5 font-semibold ring-1 transition ${theme === v ? 'bg-lime text-graphite shadow-glow ring-lime' : 'bg-white/[0.04] text-mist/75 ring-white/10'}`}>
+                <Icon className="h-6 w-6" />{l}
+              </button>
+            ))}
+          </div>
+        </Card>
+
+        <Card title="Notificações">
           <div className="space-y-4">
-            <Field label="Seu nome"><Input value={p.full_name ?? ''} onChange={(e) => set('full_name', e.target.value)} /></Field>
+            <PushCard />
+            <Field label="Horário padrão dos lembretes" hint="Usado ao criar um lembrete novo.">
+              <Input type="time" value={hhmm(p.default_reminder_time)} onChange={(e) => set('default_reminder_time', e.target.value)} onBlur={saveProfile} />
+            </Field>
+          </div>
+        </Card>
+
+        <Card title="Minha conta">
+          <div className="space-y-4">
+            <Field label="Seu nome"><Input value={p.full_name ?? ''} onChange={(e) => set('full_name', e.target.value)} onBlur={saveProfile} /></Field>
             <Field label="E-mail"><Input value={session?.user.email ?? ''} disabled /></Field>
-          </div>
-        </Card>
-        <Card title="Alterar senha">
-          <div className="space-y-4">
-            <Field label="Nova senha"><Input ref={pwdRef} type="password" autoComplete="new-password" value={pwd.a} onChange={(e) => setPwd((s) => ({ ...s, a: e.target.value }))} /></Field>
-            <Field label="Confirmar nova senha"><Input type="password" autoComplete="new-password" value={pwd.b} onChange={(e) => setPwd((s) => ({ ...s, b: e.target.value }))} /></Field>
-            <Button variant="secondary" onClick={changePassword}>Alterar senha</Button>
-          </div>
-        </Card>
-
-        <div className="lg:col-span-2"><PushCard /></div>
-        <Card title="Lembretes de postagem">
-          <div className="space-y-4">
-            <Field label="Horário padrão dos novos lembretes" hint="As notificações servem só para lembrar de postar Stories, Reels e posts."><Input type="time" value={hhmm(p.default_reminder_time)} onChange={(e) => set('default_reminder_time', e.target.value)} /></Field>
-            <Field label="Fuso horário"><Select value={p.timezone} onChange={(e) => set('timezone', e.target.value)}>
-              {['America/Sao_Paulo', 'America/Manaus', 'America/Cuiaba', 'America/Belem', 'America/Fortaleza', 'America/Recife', 'America/Bahia', 'America/Rio_Branco', 'America/Noronha'].map((z) => <option key={z}>{z}</option>)}
-            </Select></Field>
-          </div>
-        </Card>
-
-        <Card title="Dados da ORYON">
-          <div className="mb-4"><Logo /></div>
-          <div className="space-y-4">
-            <Field label="Nome do negócio"><Input value={p.business_name} onChange={(e) => set('business_name', e.target.value)} /></Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Instagram" optional><Input value={p.business_instagram ?? ''} onChange={(e) => set('business_instagram', e.target.value)} /></Field>
-              <Field label="Telefone" optional><Input value={p.business_phone ?? ''} onChange={(e) => set('business_phone', e.target.value)} /></Field>
+            <div className="grid grid-cols-2 gap-2">
+              <Input ref={pwdRef} type="password" placeholder="Nova senha" autoComplete="new-password" value={pwd.a} onChange={(e) => setPwd((s) => ({ ...s, a: e.target.value }))} />
+              <Input type="password" placeholder="Repita a senha" autoComplete="new-password" value={pwd.b} onChange={(e) => setPwd((s) => ({ ...s, b: e.target.value }))} />
             </div>
-            <Field label="Chave Pix" optional hint="Usada como referência nas cobranças"><Input value={p.pix_key ?? ''} onChange={(e) => set('pix_key', e.target.value)} /></Field>
-          </div>
-        </Card>
-        <Card title="Configurações financeiras">
-          <div className="space-y-4">
-            <Field label="Dia padrão de vencimento (mensal)"><Input type="number" min={1} max={28} value={p.default_due_day} onChange={(e) => set('default_due_day', Math.min(28, Math.max(1, +e.target.value)))} /></Field>
-            <Field label="Dia padrão de vencimento (semanal)"><Select value={p.default_due_weekday} onChange={(e) => set('default_due_weekday', +e.target.value)}>{WEEKDAYS_LONG.map((w, i) => <option key={i} value={i}>{w}</option>)}</Select></Field>
-            <Link to="/pacotes"><Button variant="secondary"><Package className="h-4 w-4" /> Pacotes e valores originais</Button></Link>
+            {pwd.a && <Button variant="secondary" onClick={changePassword}>Salvar nova senha</Button>}
           </div>
         </Card>
 
-        <Card title="Preferências de interface">
-          <div className="space-y-3 text-sm text-mist/70">
-            <Toggle checked={p.compact_mode} onChange={(v) => set('compact_mode', v)} label="Modo compacto nas listas" />
-            <p>Reduz o tamanho dos elementos para ver mais informação na tela. Tema Graphite & Lime. Para instalar no iPhone: Safari › Compartilhar › Adicionar à Tela de Início.</p>
-          </div>
-        </Card>
-        <Card title="Backup e recuperação">
-          <p className="text-sm text-mist/60">Seus dados ficam salvos na nuvem (Supabase) e sincronizados entre dispositivos. Exporte uma cópia de segurança sempre que quiser.</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={exportBackup}><Download className="h-4 w-4" /> Exportar backup (.json)</Button>
+        <Card title="Outros">
+          <div className="grid gap-2">
+            <Link to="/pacotes"><Button variant="secondary" className="w-full"><Package className="h-4 w-4" /> Pacotes e preços</Button></Link>
+            <Button variant="secondary" onClick={exportBackup}><Download className="h-4 w-4" /> Fazer backup</Button>
             <Button variant="secondary" onClick={() => fileRef.current?.click()} loading={busy}><Upload className="h-4 w-4" /> Restaurar backup</Button>
             <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && importBackup(e.target.files[0])} />
+            <Button variant="danger" onClick={signOut}><LogOut className="h-4 w-4" /> Sair da conta</Button>
           </div>
-          <div className="mt-4 flex items-center gap-2 text-xs text-mist/45"><ShieldCheck className="h-4 w-4 text-lime" /> Acesso protegido por login e Row Level Security.</div>
+          <div className="mt-4 flex items-center gap-2 text-xs text-mist/45"><ShieldCheck className="h-4 w-4 text-lime" /> Seus dados ficam salvos na nuvem e protegidos.</div>
         </Card>
       </div>
       {dialog}

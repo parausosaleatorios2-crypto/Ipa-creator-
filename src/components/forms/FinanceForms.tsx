@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { supabase, must } from '@/lib/supabase';
 import { money, todayIso, fmtDate, PAYMENT_METHODS, INSTALLMENT_STATUS } from '@/lib/format';
@@ -310,28 +310,25 @@ export function InvoiceEditor({ open, onClose, invoiceId }: { open: boolean; onC
   );
 }
 
-export function InstallmentLine({ i, onPay, onEdit }: { i: InstallmentRow; onPay?: () => void; onEdit?: () => void }) {
+export function InstallmentLine({ i, onPay, onEdit, action }: { i: InstallmentRow; onPay?: () => void; onEdit?: () => void; action?: ReactNode }) {
   const st = INSTALLMENT_STATUS[i.status];
+  const showBalance = i.status === 'parcial' || (i.status === 'atrasado' && i.received > 0);
   return (
     <div className="flex items-center gap-3 py-3">
-      <div className="w-12 shrink-0 text-center">
+      <div className="w-10 shrink-0 text-center">
         <div className="font-display text-lg font-semibold leading-none text-white">{fmtDate(i.due_date, 'dd')}</div>
         <div className="text-[10px] uppercase text-mist/50">{fmtDate(i.due_date, 'MMM')}</div>
       </div>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-medium text-white">{i.client_name}</div>
-        <div className="truncate text-xs text-mist/50">{i.label ?? i.invoice_description}</div>
+        <div className="truncate font-semibold text-white">{i.client_name}</div>
+        <div className="mt-0.5 flex items-center gap-1.5"><Badge tone={st.tone}>{st.label}</Badge><span className="truncate text-xs text-mist/50">{i.label ?? i.invoice_description}</span></div>
       </div>
-      <div className="text-right">
-        <div className="text-sm font-semibold tabular-nums text-white">{money(i.status === 'parcial' || (i.status === 'atrasado' && i.received > 0) ? i.balance : i.amount)}</div>
-        <Badge tone={st.tone}>{st.label}</Badge>
+      <div className="flex shrink-0 flex-col items-end gap-1.5">
+        <div className="whitespace-nowrap font-semibold tabular-nums text-white">{money(showBalance ? i.balance : i.amount)}</div>
+        {action}
+        {onPay && i.status !== 'pago' && <Button size="sm" onClick={onPay}>Receber</Button>}
+        {onEdit && <Button size="sm" variant="ghost" onClick={onEdit}>Editar</Button>}
       </div>
-      {(onPay || onEdit) && (
-        <div className="flex flex-col gap-1">
-          {onPay && i.status !== 'pago' && <Button size="sm" onClick={onPay}>Receber</Button>}
-          {onEdit && <Button size="sm" variant="ghost" onClick={onEdit}>Editar</Button>}
-        </div>
-      )}
     </div>
   );
 }

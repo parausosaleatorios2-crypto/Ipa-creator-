@@ -3,10 +3,18 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      // As cores "white", "black", "mist" e as superfícies vêm de variáveis CSS:
+      // no tema claro "white" vira a cor do texto escuro, e vice-versa.
       colors: {
-        graphite: { DEFAULT: '#202321', 950: '#141615', 900: '#1A1C1B', 800: '#202321', 700: '#2A2E2B', 600: '#363B37', 500: '#4A504B', 400: '#6B726C' },
+        white: 'rgb(var(--ink) / <alpha-value>)',
+        black: 'rgb(var(--inv) / <alpha-value>)',
+        mist: 'rgb(var(--mist) / <alpha-value>)',
+        canvas: 'rgb(var(--canvas) / <alpha-value>)',
+        panel: 'rgb(var(--panel) / <alpha-value>)',
+        hero1: 'rgb(var(--hero1) / <alpha-value>)',
+        hero2: 'rgb(var(--hero2) / <alpha-value>)',
+        graphite: { DEFAULT: '#202321', 950: 'rgb(var(--s950) / <alpha-value>)', 900: 'rgb(var(--s900) / <alpha-value>)', 800: 'rgb(var(--s800) / <alpha-value>)', 700: 'rgb(var(--s700) / <alpha-value>)', 600: '#363B37', 500: '#4A504B', 400: '#6B726C' },
         lime: { DEFAULT: '#B8F23B', 600: '#9ED61F', 300: '#D4F78A', 100: '#F0FCD6' },
-        mist: '#E8EBE7',
       },
       fontFamily: {
         sans: ['"Plus Jakarta Sans Variable"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],

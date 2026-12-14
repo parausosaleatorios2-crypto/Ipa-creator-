@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { format } from 'date-fns';
-import { ArrowLeft, Check, Clock, Pencil, XCircle, ExternalLink, BellRing } from 'lucide-react';
+import { ArrowLeft, Check, Clock, BellRing } from 'lucide-react';
 import { supabase, must } from '@/lib/supabase';
 import { useAsync, notifyDataChanged } from '@/hooks/useAsync';
 import { todayIso, weekStart } from '@/lib/format';
-import type { Notification, Reminder } from '@/lib/types';
+import type { Notification } from '@/lib/types';
 import { Badge, Button, Card, Empty, ErrorBox, PageHeader, Spinner, useToast } from '@/components/ui';
-import { ReminderModal } from '@/components/forms/OpsForms';
 import { Mark } from '@/components/Logo';
 
 const SOURCE: Record<Notification['source'], string> = { lembrete: 'Lembrete', gravacao: 'Gravação', pagamento: 'Pagamento', sistema: 'Sistema' };
@@ -74,12 +73,10 @@ export function NotificationTargetView() {
   const [params, setParams] = useSearchParams();
   const nav = useNavigate();
   const toast = useToast();
-  const [editing, setEditing] = useState<Reminder | null>(null);
   const { data, error, loading, reload } = useAsync(async () => {
     const n = must(await supabase.from('notifications').select('*').eq('id', id).single()) as Notification;
     if (!n.read_at) await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', id);
-    const reminder = n.source === 'lembrete' && n.ref_id ? (await supabase.from('reminders').select('*').eq('id', n.ref_id).maybeSingle()).data as Reminder | null : null;
-    return { n, reminder };
+    return { n };
   }, [id]);
 
   // Ações vindas dos botões da notificação (Concluir / Adiar)
@@ -93,13 +90,11 @@ export function NotificationTargetView() {
   if (loading && !data) return <Spinner className="py-24" />;
   if (error) return <ErrorBox error={error} />;
   if (!data) return null;
-  const { n, reminder } = data;
-  const related = n.source === 'gravacao' ? `/agenda?abrir=${n.ref_id}` : n.source === 'pagamento' ? `/financeiro?parcela=${n.ref_id}` : n.client_id ? `/clientes/${n.client_id}` : '/rotina';
+  const { n } = data;
 
   async function act(fn: () => Promise<unknown>, msg: string) {
     try { await fn(); toast(msg); reload(true); } catch (e) { toast((e as Error).message, 'error'); }
   }
-  const tomorrow8 = () => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0); return Math.round((+d - Date.now()) / 60000); };
 
   return (
     <div className="mx-auto max-w-lg">
@@ -111,25 +106,15 @@ export function NotificationTargetView() {
         {n.status === 'adiada' && n.snoozed_until && <p className="mt-2 text-sm text-amber-300">Você será lembrado novamente às {format(new Date(n.snoozed_until), 'HH:mm')}{format(new Date(n.snoozed_until), 'yyyy-MM-dd') !== todayIso() ? ` de ${format(new Date(n.snoozed_until), 'dd/MM')}` : ''}.</p>}
 
         <div className="mt-6 grid gap-2">
-          {n.status !== 'concluida' && <Button size="lg" onClick={() => act(() => completeNotification(n), 'Marcado como concluído ✓')}><Check className="h-5 w-5" /> Marcar como concluída</Button>}
-          {n.status !== 'concluida' && (
-            <div className="grid grid-cols-3 gap-2">
-              {[[15, '15 min'], [60, '1 hora'], [0, 'Amanhã 8h']].map(([m, l]) => (
-                <Button key={l as string} variant="secondary" onClick={() => act(() => snoozeNotification(n, (m as number) || tomorrow8()), `Adiado — ${l}`)}><Clock className="h-4 w-4" />{l}</Button>
-              ))}
-            </div>
-          )}
-          <Link to={related}><Button variant="secondary" className="w-full"><ExternalLink className="h-4 w-4" /> Abrir tarefa relacionada</Button></Link>
-          {reminder && <Button variant="secondary" onClick={() => setEditing(reminder)}><Pencil className="h-4 w-4" /> Editar lembrete</Button>}
-          {reminder?.active && (
-            <Button variant="danger" onClick={() => act(async () => {
-              must(await supabase.from('reminders').update({ active: false }).eq('id', reminder.id));
-              await supabase.from('notifications').update({ status: 'cancelada', snoozed_until: null }).eq('id', n.id);
-            }, 'Lembrete cancelado — não será mais enviado')}><XCircle className="h-4 w-4" /> Cancelar lembrete</Button>
-          )}
+          {n.status !== 'concluida' ? (
+            <>
+              <Button size="lg" onClick={() => act(() => completeNotification(n), 'Feito ✓')}><Check className="h-5 w-5" /> Já postei</Button>
+              <Button size="lg" variant="secondary" onClick={() => act(() => snoozeNotification(n, 30), 'Vou te lembrar de novo em 30 min')}><Clock className="h-5 w-5" /> Lembrar em 30 min</Button>
+            </>
+          ) : <div className="rounded-2xl bg-lime/10 p-4 text-center font-semibold text-lime">Feito ✓</div>}
+          <Link to="/lembretes"><Button variant="ghost" className="w-full">Ver meus lembretes</Button></Link>
         </div>
       </Card>
-      <ReminderModal open={!!editing} onClose={() => { setEditing(null); reload(true); }} reminder={editing} />
     </div>
   );
 }

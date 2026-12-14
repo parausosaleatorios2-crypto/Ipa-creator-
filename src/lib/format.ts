@@ -30,7 +30,7 @@ export const normalizeInstagram = (h: string) => {
 
 export const INSTALLMENT_STATUS: Record<InstallmentStatus, { label: string; tone: Tone }> = {
   pago: { label: 'Pago', tone: 'lime' }, pendente: { label: 'Pendente', tone: 'neutral' },
-  atrasado: { label: 'Atrasado', tone: 'red' }, parcial: { label: 'Parcialmente pago', tone: 'amber' },
+  atrasado: { label: 'Atrasado', tone: 'red' }, parcial: { label: 'Parcial', tone: 'amber' },
 };
 export const PAYMENT_METHODS: Record<PaymentMethod, string> = { pix: 'Pix', dinheiro: 'Dinheiro', transferencia: 'Transferência', outro: 'Outro' };
 export const RECORDING_STATUS: Record<RecordingStatus, { label: string; tone: Tone }> = {
@@ -50,3 +50,13 @@ export const REMINDER_TYPES: Record<ReminderType, string> = {
   personalizada: 'Tarefa personalizada',
 };
 export type Tone = 'lime' | 'neutral' | 'red' | 'amber' | 'blue';
+
+/** Status simplificado da produção: A fazer → Pronto → Publicado */
+export type SimpleStatus = 'afazer' | 'pronto' | 'publicado';
+export const simpleStatus = (s: ContentStatus): SimpleStatus =>
+  s === 'publicado' ? 'publicado' : s === 'concluido' || s === 'entregue' ? 'pronto' : 'afazer';
+export const SIMPLE_STATUS: Record<SimpleStatus, { label: string; tone: Tone; db: ContentStatus; next?: ContentStatus }> = {
+  afazer: { label: 'A fazer', tone: 'neutral', db: 'pendente', next: 'concluido' },
+  pronto: { label: 'Pronto', tone: 'blue', db: 'concluido', next: 'publicado' },
+  publicado: { label: 'Publicado', tone: 'lime', db: 'publicado' },
+};

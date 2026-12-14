@@ -22,7 +22,7 @@ begin
   perform pg_temp.assert((select base_price from packages where name='Essencial') = 450, 'Essencial = R$ 450');
   perform pg_temp.assert((select hourly_rate from packages where capture_type='video_foto') = 200, 'Avulsa vídeo+imagem = R$ 200/h');
 
-  insert into clients(name, contact_name, instagram) values ('Paula Lanches', 'Paula', '@paulalanches') returning id into v;
+  insert into clients(name, contact_name, instagram) values ('Restaurante Sabor', 'Ana', '@restaurantesabor') returning id into v;
   perform pg_temp.assert(v is not null, 'cliente salvo só com os 3 campos obrigatórios (opcionais vazios)');
 
   begin
@@ -38,12 +38,12 @@ begin
 
   update clients set phone = '(11) 99999-0000', notes = 'Prefere gravar à tarde' where id = v;
   perform pg_temp.assert((select phone from clients where id = v) = '(11) 99999-0000', 'edição de cliente');
-  insert into clients(name, contact_name, instagram) values ('Clínica Signorelli', 'Dra. Ana', '@clinicasignorelli');
+  insert into clients(name, contact_name, instagram) values ('Clínica Bem-Estar', 'Dra. Ana', '@clinicabemestar');
 end $$;
 
 \echo '== 6. Captação avulsa'
 do $$
-declare v_client uuid := (select id from clients where name='Paula Lanches'); v_cap captures%rowtype;
+declare v_client uuid := (select id from clients where name='Restaurante Sabor'); v_cap captures%rowtype;
 begin
   insert into captures(client_id, capture_type, hours, capture_date, hourly_rate)
   values (v_client, 'video', 3, '2026-12-20', 150) returning * into v_cap;
@@ -58,7 +58,7 @@ end $$;
 
 \echo '== 7/8. Valores negociados e histórico de preços'
 do $$
-declare v_client uuid := (select id from clients where name='Paula Lanches'); v_pkg packages%rowtype; v_ct uuid;
+declare v_client uuid := (select id from clients where name='Restaurante Sabor'); v_pkg packages%rowtype; v_ct uuid;
 begin
   select * into v_pkg from packages where name='Essencial';
   insert into contracts(client_id, package_id, package_name, original_price, negotiated_price,
@@ -96,7 +96,7 @@ end $$;
 
 \echo '== 10/11/12. Pagamento semanal, mês com 5 semanas e pagamentos parciais'
 do $$
-declare v_client uuid := (select id from clients where name='Clínica Signorelli'); v_ct uuid; v_inv uuid; v_sum numeric; n int; v_first uuid;
+declare v_client uuid := (select id from clients where name='Clínica Bem-Estar'); v_ct uuid; v_inv uuid; v_sum numeric; n int; v_first uuid;
 begin
   insert into contracts(client_id, package_name, original_price, negotiated_price, billing_frequency, due_weekday, start_date)
   values (v_client, 'Profissional', 650, 420, 'semanal', 5, '2026-12-01') returning id into v_ct;
@@ -132,7 +132,7 @@ end $$;
 
 \echo '== 14. Status atrasado'
 do $$
-declare v_client uuid := (select id from clients where name='Paula Lanches'); v_inv uuid; v_inst uuid;
+declare v_client uuid := (select id from clients where name='Restaurante Sabor'); v_inv uuid; v_inst uuid;
 begin
   insert into invoices(client_id, kind, competence, description, base_amount)
   values (v_client, 'extra', '2026-01-01', 'Teste vencido', 100) returning id into v_inv;
@@ -146,7 +146,7 @@ do $$
 declare v_rec uuid;
 begin
   insert into recordings(client_id, recording_date, start_time, end_time, recording_type)
-  values ((select id from clients where name='Paula Lanches'), '2026-12-15', '14:00', '16:00', 'Reels do cardápio') returning id into v_rec;
+  values ((select id from clients where name='Restaurante Sabor'), '2026-12-15', '14:00', '16:00', 'Reels do cardápio') returning id into v_rec;
   update recordings set recording_date = '2026-12-17', rescheduled_from = '2026-12-15' where id = v_rec;
   perform pg_temp.assert(exists (select 1 from activity_log where entity_id = v_rec and action = 'reagendado'), 'reagendamento registrado no histórico');
   begin
@@ -158,7 +158,7 @@ end $$;
 
 \echo '== 17/18. Produção e entregas'
 do $$
-declare v_c uuid; v_d uuid; v_client uuid := (select id from clients where name='Paula Lanches');
+declare v_c uuid; v_d uuid; v_client uuid := (select id from clients where name='Restaurante Sabor');
 begin
   insert into deliveries(client_id, title, due_date) values (v_client, 'Pacote de Reels — semana 51', '2026-12-18') returning id into v_d;
   insert into contents(client_id, delivery_id, content_type, title, due_date) values (v_client, v_d, 'reels', 'Reels lanche do dia', '2026-12-16') returning id into v_c;
@@ -172,7 +172,7 @@ end $$;
 do $$
 begin
   insert into reminders(client_id, reminder_type, title, remind_time, weekdays, frequency)
-  values ((select id from clients where name='Paula Lanches'), 'publicar_stories', 'Publicar stories de hoje', '08:00', '{1,2,3,4,5}', 'semanal');
+  values ((select id from clients where name='Restaurante Sabor'), 'publicar_stories', 'Publicar stories de hoje', '08:00', '{1,2,3,4,5}', 'semanal');
   perform pg_temp.assert((select count(*) from reminders where active) = 1, 'lembrete recorrente salvo');
 end $$;
 
