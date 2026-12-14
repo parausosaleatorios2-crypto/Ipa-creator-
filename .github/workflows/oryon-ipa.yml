@@ -27,16 +27,13 @@ jobs:
         run: npm ci || npm install
 
       - name: Build web
-        env:
-          VITE_SUPABASE_URL: ${{ vars.ORYON_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.ORYON_SUPABASE_ANON_KEY }}
-          VITE_VAPID_PUBLIC_KEY: ${{ vars.ORYON_VAPID_PUBLIC_KEY }}
+        # Valores vêm do .env.production; variáveis do repositório (se existirem) têm prioridade
         run: |
-          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
-            echo "::warning::ORYON_SUPABASE_URL / ORYON_SUPABASE_ANON_KEY não definidas: o app abre na tela 'Configuração necessária'."
-          fi
-          case "$VITE_SUPABASE_ANON_KEY" in sb_secret_*) echo "::error::Use a chave anon/publishable, nunca a secret."; exit 1;; esac
+          [ -n "${{ vars.ORYON_SUPABASE_URL }}" ] && export VITE_SUPABASE_URL="${{ vars.ORYON_SUPABASE_URL }}"
+          [ -n "${{ vars.ORYON_SUPABASE_ANON_KEY }}" ] && export VITE_SUPABASE_ANON_KEY="${{ vars.ORYON_SUPABASE_ANON_KEY }}"
+          grep -q "sb_secret_" .env.production && { echo "::error::Nunca use a chave secret no app"; exit 1; }
           npm run build
+          grep -q "feirjlbsatrewnypecah" dist/assets/*.js && echo "Supabase configurado no build ✓"
 
       - name: Sincronizar iOS (ícones + Capacitor + CocoaPods)
         run: |

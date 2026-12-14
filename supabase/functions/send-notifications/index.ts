@@ -12,14 +12,27 @@ import webpush from 'npm:web-push@3.6.7';
 import { importPKCS8, SignJWT } from 'npm:jose@5.9.6';
 import { isDueNow, localNow, zonedToUtcIso, type ReminderRule } from '../_shared/schedule.ts';
 
-const env = (k: string) => Deno.env.get(k) ?? '';
-const SUPABASE_URL = env('SUPABASE_URL');
-const SERVICE_KEY = env('SUPABASE_SERVICE_ROLE_KEY');
-const CRON_SECRET = env('CRON_SECRET');
+// Configuração: variáveis de ambiente da função OU segredos do Supabase Vault
+// (lidos pela função oryon_secret, que só o service_role pode executar).
+const cfg: Record<string, string> = {};
+const env = (k: string) => cfg[k] || Deno.env.get(k) || '';
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
+const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const WINDOW_MIN = 15; // tolerância para atrasos do cron
-
-if (env('VAPID_PUBLIC_KEY') && env('VAPID_PRIVATE_KEY')) {
-  webpush.setVapidDetails(env('VAPID_SUBJECT') || 'mailto:contato@oryon.studio', env('VAPID_PUBLIC_KEY'), env('VAPID_PRIVATE_KEY'));
+const CONFIG_KEYS = ['CRON_SECRET', 'VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT',
+  'APNS_KEY_ID', 'APNS_TEAM_ID', 'APNS_PRIVATE_KEY', 'APNS_BUNDLE_ID', 'APNS_PRODUCTION'];
+let configLoaded = false;
+async function loadConfig(db: SupabaseClient) {
+  if (configLoaded) return;
+  for (const k of CONFIG_KEYS) {
+    if (Deno.env.get(k)) { cfg[k] = Deno.env.get(k)!; continue; }
+    const { data } = await db.rpc('oryon_secret', { p_name: k });
+    if (typeof data === 'string' && data) cfg[k] = data;
+  }
+  if (env('VAPID_PUBLIC_KEY') && env('VAPID_PRIVATE_KEY')) {
+    webpush.setVapidDetails(env('VAPID_SUBJECT') || 'mailto:contato@oryon.studio', env('VAPID_PUBLIC_KEY'), env('VAPID_PRIVATE_KEY'));
+  }
+  configLoaded = true;
 }
 
 const cors = {
@@ -174,6 +187,8 @@ async function runScheduler(db: SupabaseClient) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   const db = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
+  await loadConfig(db);
+  const CRON_SECRET = env('CRON_SECRET');
   const body = await req.json().catch(() => ({}));
   const bearer = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
 
