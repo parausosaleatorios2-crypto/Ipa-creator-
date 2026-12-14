@@ -63,28 +63,28 @@ export default function Layout() {
   );
 
   return (
-    <div className="min-h-dvh lg:pl-64">
+    <div className="min-h-dvh lg:pl-[256px]">
       {/* Menu lateral (computador) */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-white/[0.06] bg-graphite-900 lg:flex">
+      <aside className="glass fixed inset-y-3 left-3 z-30 hidden w-[232px] flex-col rounded-[28px] ring-1 ring-white/[0.07] lg:flex">
         <div className="flex items-center justify-between px-5 py-6"><Logo />{bell}</div>
         <nav className="flex-1 space-y-0.5 overflow-y-auto px-3">
           {NAV.map((i) => (
             <NavLink key={i.to} to={i.to} end={i.end}
-              className={({ isActive }) => clsx('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
-                isActive ? 'bg-lime text-graphite' : 'text-mist/70 hover:bg-white/5 hover:text-white')}>
-              <i.icon className="h-[18px] w-[18px]" />{i.label}
+              className={({ isActive }) => clsx('group flex items-center gap-3 rounded-full px-3.5 py-2.5 text-[14px] font-semibold transition duration-200',
+                isActive ? 'bg-lime text-graphite shadow-glow' : 'text-mist/65 hover:bg-white/[0.06] hover:text-white')}>
+              <i.icon className="h-[18px] w-[18px]" strokeWidth={2.2} />{i.label}
             </NavLink>
           ))}
           <div className="px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wider text-mist/35">Atalhos</div>
           {EXTRA.map((i) => (
             <NavLink key={i.to} to={i.to}
-              className={({ isActive }) => clsx('flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition',
+              className={({ isActive }) => clsx('flex items-center gap-3 rounded-full px-3.5 py-2 text-sm transition',
                 isActive ? 'bg-white/10 text-white' : 'text-mist/60 hover:bg-white/5 hover:text-white')}>
               <i.icon className="h-4 w-4" />{i.label}
             </NavLink>
           ))}
         </nav>
-        <div className="m-3 flex items-center gap-3 rounded-2xl bg-white/[0.04] p-3">
+        <div className="m-3 flex items-center gap-3 rounded-[22px] bg-black/25 p-3 ring-1 ring-white/[0.06]">
           <div className="grid h-9 w-9 place-items-center rounded-full bg-lime font-display text-sm font-bold text-graphite">
             {(profile?.full_name || session?.user.email || 'O').charAt(0).toUpperCase()}
           </div>
@@ -97,26 +97,27 @@ export default function Layout() {
       </aside>
 
       {/* Barra superior (celular) */}
-      <header className="pt-safe sticky top-0 z-30 border-b border-white/[0.06] bg-graphite-900/85 backdrop-blur-xl lg:hidden">
+      <header className="pt-safe sticky top-0 z-30 border-b border-white/[0.05] bg-[#111312]/70 backdrop-blur-2xl lg:hidden">
         <div className="flex h-14 items-center justify-between px-4"><Logo sub={false} />{bell}</div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pb-28 pt-5 sm:px-6 lg:px-10 lg:pb-12 lg:pt-10">
+      <main className="mx-auto max-w-6xl px-4 pb-32 pt-5 sm:px-6 lg:px-10 lg:pb-12 lg:pt-10">
         <Outlet />
       </main>
 
       {/* Barra inferior (celular) */}
-      <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-white/[0.06] bg-graphite-900/90 backdrop-blur-xl lg:hidden">
-        <div className="grid grid-cols-5">
+      <nav className="fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-30 lg:hidden">
+        <div className="grid grid-cols-5 rounded-full bg-[#1B1E1C]/85 p-1.5 shadow-lift ring-1 ring-white/10 backdrop-blur-2xl">
           {NAV.filter((n) => MOBILE_MAIN.includes(n.to)).map((i) => (
             <NavLink key={i.to} to={i.to} end={i.end}
-              className={({ isActive }) => clsx('flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium', isActive ? 'text-lime' : 'text-mist/55')}>
-              <i.icon className="h-[22px] w-[22px]" />{i.label === 'Rotina da Semana' ? 'Rotina' : i.label}
+              className={({ isActive }) => clsx('flex flex-col items-center gap-0.5 rounded-full py-2 text-[10px] font-semibold transition duration-200',
+                isActive ? 'bg-lime text-graphite shadow-glow' : 'text-mist/55')}>
+              <i.icon className="h-[20px] w-[20px]" strokeWidth={2.2} />{i.label === 'Rotina da Semana' ? 'Rotina' : i.label === 'Dashboard' ? 'Início' : i.label}
             </NavLink>
           ))}
-          <button onClick={() => setMore(true)} className={clsx('flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium',
+          <button onClick={() => setMore(true)} className={clsx('flex flex-col items-center gap-0.5 rounded-full py-2 text-[10px] font-semibold',
             !MOBILE_MAIN.includes(loc.pathname) && loc.pathname !== '/' ? 'text-lime' : 'text-mist/55')}>
-            <MoreHorizontal className="h-[22px] w-[22px]" />Mais
+            <MoreHorizontal className="h-[20px] w-[20px]" strokeWidth={2.2} />Mais
           </button>
         </div>
       </nav>
@@ -125,12 +126,12 @@ export default function Layout() {
         <div className="grid grid-cols-3 gap-2 pb-2">
           {[...NAV.filter((n) => !MOBILE_MAIN.includes(n.to)), ...EXTRA].map((i) => (
             <NavLink key={i.to} to={i.to}
-              className={({ isActive }) => clsx('flex flex-col items-center gap-2 rounded-2xl p-3 text-center text-xs font-medium ring-1',
-                isActive ? 'bg-lime text-graphite ring-lime' : 'bg-white/[0.04] text-mist/80 ring-white/[0.06]')}>
+              className={({ isActive }) => clsx('flex flex-col items-center gap-2 rounded-3xl p-3.5 text-center text-xs font-semibold ring-1 transition',
+                isActive ? 'bg-lime text-graphite ring-lime shadow-glow' : 'bg-white/[0.04] text-mist/80 ring-white/[0.06]')}>
               <i.icon className="h-5 w-5" />{i.label}
             </NavLink>
           ))}
-          <button onClick={signOut} className="flex flex-col items-center gap-2 rounded-2xl bg-white/[0.04] p-3 text-xs font-medium text-red-300 ring-1 ring-white/[0.06]">
+          <button onClick={signOut} className="flex flex-col items-center gap-2 rounded-3xl bg-white/[0.04] p-3.5 text-xs font-semibold text-red-300 ring-1 ring-white/[0.06]">
             <LogOut className="h-5 w-5" />Sair
           </button>
         </div>

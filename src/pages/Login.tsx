@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { supabase, translateError } from '@/lib/supabase';
+import { supabase, translateError, RESET_URL } from '@/lib/supabase';
 import { Button, Field, Input, useToast } from '@/components/ui';
 import { Logo, Mark } from '@/components/Logo';
 
@@ -29,10 +29,9 @@ export default function Login() {
           if (e2) setMsg('Conta criada! Agora é só entrar com seu e-mail e senha.');
         }
       } else {
-        const web = location.protocol.startsWith('http') && !/localhost|127\.0\.0\.1/.test(location.hostname);
-        const { error } = await supabase.auth.resetPasswordForEmail(email, web ? { redirectTo: `${location.origin}/configuracoes?senha=1` } : undefined);
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: RESET_URL });
         if (error) throw error;
-        setMsg('Enviamos um link de recuperação para o seu e-mail. Abra-o neste aparelho e defina a nova senha em Configurações.');
+        setMsg('Pronto! Abra o e-mail que enviamos e toque no link para criar a nova senha. Depois é só voltar aqui e entrar.');
       }
     } catch (err) {
       const m = err as { message: string; code?: string };
@@ -48,8 +47,8 @@ export default function Login() {
         <div className="relative flex h-full flex-col justify-between p-12">
           <Logo />
           <div>
-            <h2 className="max-w-md font-display text-4xl font-semibold leading-tight text-white">
-              Sua operação audiovisual, <span className="text-lime">organizada</span> em um só lugar.
+            <h2 className="max-w-lg font-display text-5xl font-semibold leading-[1.02] text-white">
+              Sua operação audiovisual, <span className="font-serif font-normal italic text-gradient animate-shimmer">organizada</span> em um só lugar.
             </h2>
             <p className="mt-4 max-w-md text-mist/60">Clientes, contratos, gravações, produção, pagamentos e lembretes — com notificações no seu iPhone.</p>
           </div>
@@ -61,12 +60,12 @@ export default function Login() {
         <div className="mx-auto w-full max-w-sm">
           <div className="mb-10 flex justify-center lg:hidden">
             <div className="flex flex-col items-center gap-4">
-              <div className="grid h-20 w-20 place-items-center rounded-[26px] bg-graphite ring-1 ring-white/10"><Mark className="h-12 w-12" /></div>
-              <div className="text-center"><div className="font-display text-2xl font-bold tracking-[0.25em] text-white">ORYON</div>
-                <div className="mt-1 text-[11px] uppercase tracking-[0.35em] text-lime">Studio</div></div>
+              <div className="relative grid h-24 w-24 place-items-center rounded-[30px] bg-gradient-to-br from-[#2A2E2B] to-[#121413] shadow-glow ring-1 ring-lime/30"><Mark className="h-14 w-14" /></div>
+              <div className="text-center"><div className="font-display text-3xl font-bold tracking-[0.2em] text-white">ORYON</div>
+                <div className="font-serif text-xl italic text-lime">studio</div></div>
             </div>
           </div>
-          <h1 className="font-display text-2xl font-semibold text-white">
+          <h1 className="font-display text-[32px] font-semibold leading-tight text-white">
             {mode === 'entrar' ? 'Entrar' : mode === 'criar' ? 'Criar conta' : 'Recuperar senha'}
           </h1>
           <p className="mt-1 text-sm text-mist/55">

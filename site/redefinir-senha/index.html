@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111312" />
+  <title>Redefinir senha — ORYON Studio</title>
+  <link rel="icon" href="../favicon.png" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <main class="card">
+    <div class="brand"><div class="icon"><img src="../oryon-mark.svg" width="28" height="28" alt="" /></div><div><b>ORYON</b><i>studio</i></div></div>
+
+    <section id="loading"><h1>Abrindo…</h1><p>Validando seu link de recuperação.</p></section>
+
+    <section id="form" class="hide">
+      <h1>Crie sua <em>nova senha</em></h1>
+      <p>Escolha uma senha com pelo menos 6 caracteres.</p>
+      <form id="f">
+        <label for="p1">Nova senha</label>
+        <input id="p1" type="password" autocomplete="new-password" minlength="6" required />
+        <label for="p2">Repita a nova senha</label>
+        <input id="p2" type="password" autocomplete="new-password" minlength="6" required />
+        <button id="btn" type="submit">Salvar nova senha</button>
+      </form>
+      <div id="formMsg" class="msg err hide"></div>
+    </section>
+
+    <section id="done" class="hide">
+      <div class="big">✅</div>
+      <h1>Senha <em>alterada!</em></h1>
+      <p>Pronto. Volte ao app <b>ORYON Studio</b> e entre com seu e-mail e a nova senha.</p>
+    </section>
+
+    <section id="invalid" class="hide">
+      <div class="big">⏳</div>
+      <h1>Link <em>expirado</em></h1>
+      <p id="invalidText">Este link não é mais válido. No app, toque em “Esqueci a senha” para receber um novo.</p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+    const supabase = createClient('https://feirjlbsatrewnypecah.supabase.co', 'sb_publishable_vAQcbr_5Ex2-KwfZQ9Bfcw_UIA8O92S',
+      { auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: false } });
+    const show = (id) => ['loading', 'form', 'done', 'invalid'].forEach((s) => document.getElementById(s).classList.toggle('hide', s !== id));
+
+    const hash = new URLSearchParams(location.hash.slice(1));
+    const query = new URLSearchParams(location.search);
+    const err = hash.get('error_description') || query.get('error_description');
+    let ready = false;
+    supabase.auth.onAuthStateChange((event, session) => {
+      if ((event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session && !ready) { ready = true; show('form'); }
+    });
+    if (err) { document.getElementById('invalidText').textContent = decodeURIComponent(err.replace(/\+/g, ' ')) + ' — peça um novo link no app.'; show('invalid'); }
+    else setTimeout(async () => {
+      if (ready) return;
+      const { data } = await supabase.auth.getSession();
+      if (data.session) { ready = true; show('form'); } else show('invalid');
+    }, 2500);
+
+    document.getElementById('f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const m = document.getElementById('formMsg'); m.classList.add('hide');
+      const a = document.getElementById('p1').value, b = document.getElementById('p2').value;
+      if (a.length < 6) { m.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; m.classList.remove('hide'); return; }
+      if (a !== b) { m.textContent = 'As senhas não conferem.'; m.classList.remove('hide'); return; }
+      const btn = document.getElementById('btn'); btn.disabled = true; btn.textContent = 'Salvando…';
+      const { error } = await supabase.auth.updateUser({ password: a });
+      if (error) { m.textContent = /same/i.test(error.message) ? 'A nova senha precisa ser diferente da anterior.' : error.message; m.classList.remove('hide'); btn.disabled = false; btn.textContent = 'Salvar nova senha'; return; }
+      await supabase.auth.signOut();
+      history.replaceState(null, '', location.pathname);
+      show('done');
+    });
+  </script>
+</body>
+</html>

@@ -8,8 +8,11 @@ export const isConfigured = Boolean(url && anon && !url.includes('SEU-PROJETO'))
 // Apenas a chave pública (anon) fica no frontend. A segurança é garantida
 // pelo Row Level Security no banco. A service_role NUNCA vai para o app.
 export const supabase = createClient(url || 'https://invalid.supabase.co', anon || 'invalid', {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' },
 });
+
+/** Página pública (GitHub Pages) onde o usuário cria a nova senha pelo link do e-mail. */
+export const RESET_URL = 'https://parausosaleatorios2-crypto.github.io/Ipa-creator-/redefinir-senha/';
 
 /** Lança o erro do Supabase em português amigável. */
 export function must<T>(res: { data: T; error: { message: string; code?: string } | null }): T {

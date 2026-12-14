@@ -15,13 +15,13 @@ export function Mark({ className, color = '#B8F23B' }: { className?: string; col
 export function Logo({ className, compact = false, sub = true }: { className?: string; compact?: boolean; sub?: boolean }) {
   return (
     <div className={clsx('flex items-center gap-2.5', className)}>
-      <div className="grid h-9 w-9 place-items-center rounded-xl bg-graphite-950 ring-1 ring-white/10">
+      <div className="grid h-10 w-10 place-items-center rounded-[14px] bg-gradient-to-br from-[#2A2E2B] to-[#141615] shadow-glow/0 ring-1 ring-lime/25">
         <Mark className="h-6 w-6" />
       </div>
       {!compact && (
         <div className="leading-none">
-          <div className="font-display text-[17px] font-bold tracking-[0.22em] text-white">ORYON</div>
-          {sub && <div className="mt-1 text-[10px] font-medium uppercase tracking-[0.3em] text-lime">Studio</div>}
+          <div className="font-display text-[19px] font-bold tracking-[0.16em] text-white">ORYON</div>
+          {sub && <div className="mt-0.5 font-serif text-[15px] italic leading-none text-lime">studio</div>}
         </div>
       )}
     </div>

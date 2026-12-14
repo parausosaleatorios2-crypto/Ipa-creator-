@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase, must } from '@/lib/supabase';
-import { todayIso, CONTENT_STATUS, CONTENT_TYPES, REMINDER_TYPES, hhmm, fmtDate } from '@/lib/format';
-import { nextOccurrences } from '@/lib/schedule';
-import type { Content, ContentStatus, ContentType, Delivery, Frequency, Recording, RecordingStatus, Reminder, ReminderType } from '@/lib/types';
+import { todayIso, CONTENT_STATUS, CONTENT_TYPES, hhmm, fmtDate } from '@/lib/format';
+import type { Content, ContentStatus, ContentType, Delivery, Frequency, Recording, RecordingStatus, Reminder } from '@/lib/types';
 import { Button, DayPicker, Field, Input, Modal, Select, Tabs, Textarea, Toggle, useToast, useConfirm } from '@/components/ui';
 import { notifyDataChanged, useAsync } from '@/hooks/useAsync';
 import { useAuth } from '@/hooks/useAuth';
@@ -79,12 +78,6 @@ export function RecordingModal({ open, onClose, recording, date, clientId }:
           </Field>
         )}
         <Field label="Endereço" optional><Input value={f.address} onChange={(e) => set('address', e.target.value)} /></Field>
-        <Field label="Lembrete" hint="Notificação antes do horário (vazio = padrão das configurações)">
-          <Select value={f.remind_minutes_before} onChange={(e) => set('remind_minutes_before', e.target.value === '' ? '' : +e.target.value)}>
-            <option value="">Padrão</option><option value={0}>No horário</option><option value={15}>15 min antes</option><option value={30}>30 min antes</option>
-            <option value={60}>1 hora antes</option><option value={120}>2 horas antes</option><option value={1440}>1 dia antes</option>
-          </Select>
-        </Field>
         <Field label="Observações" optional><Textarea rows={2} value={f.notes} onChange={(e) => set('notes', e.target.value)} /></Field>
       </div>
       {dialog}
@@ -205,82 +198,92 @@ export function DeliveryModal({ open, onClose, delivery, clientId }: { open: boo
   );
 }
 
-/* ================= Lembrete ================= */
+/* ================= Lembrete de postagem ================= */
+export const POST_KINDS = [
+  { type: 'publicar_stories' as const, label: 'Stories', emoji: '📱', text: 'Está na hora de publicar os stories de hoje.' },
+  { type: 'publicar_reels' as const, label: 'Reels', emoji: '🎬', text: 'Não se esqueça de publicar o Reels programado para hoje.' },
+  { type: 'publicar_posts' as const, label: 'Post', emoji: '🖼️', text: 'Hora de publicar o post de hoje.' },
+];
+type PostKind = (typeof POST_KINDS)[number]['type'];
+
+/** Lembrete simples: estabelecimento + o que postar + dias + horário. */
 export function ReminderModal({ open, onClose, reminder, clientId }: { open: boolean; onClose: () => void; reminder?: Reminder | null; clientId?: string }) {
   const { profile } = useAuth();
-  const empty = { client_id: '', reminder_type: 'publicar_stories' as ReminderType, title: '', body: '', remind_time: '08:00', weekdays: [1, 2, 3, 4, 5],
-    frequency: 'semanal' as Frequency, start_date: todayIso(), end_date: '', active: true };
-  const [f, setF] = useState(empty);
+  const [client, setClient] = useState('');
+  const [kinds, setKinds] = useState<PostKind[]>(['publicar_stories']);
+  const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
+  const [time, setTime] = useState('08:00');
+  const [active, setActive] = useState(true);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
   const { confirm, dialog } = useConfirm();
-  const set = <K extends keyof typeof empty>(k: K, v: (typeof empty)[K]) => setF((s) => ({ ...s, [k]: v }));
 
   useEffect(() => {
     if (!open) return;
-    setF(reminder ? { client_id: reminder.client_id ?? '', reminder_type: reminder.reminder_type, title: reminder.title, body: reminder.body ?? '',
-      remind_time: hhmm(reminder.remind_time), weekdays: reminder.weekdays, frequency: reminder.frequency, start_date: reminder.start_date,
-      end_date: reminder.end_date ?? '', active: reminder.active }
-      : { ...empty, client_id: clientId ?? '', remind_time: hhmm(profile?.default_reminder_time) || '08:00' });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, reminder, clientId]);
+    if (reminder) {
+      setClient(reminder.client_id ?? ''); setDays(reminder.weekdays); setTime(hhmm(reminder.remind_time)); setActive(reminder.active);
+      setKinds(POST_KINDS.some((k) => k.type === reminder.reminder_type) ? [reminder.reminder_type as PostKind] : ['publicar_stories']);
+    } else {
+      setClient(clientId ?? ''); setKinds(['publicar_stories']); setDays([1, 2, 3, 4, 5]); setActive(true);
+      setTime(hhmm(profile?.default_reminder_time) || '08:00');
+    }
+  }, [open, reminder, clientId, profile]);
 
-  const autoTitle = REMINDER_TYPES[f.reminder_type];
-  const preview = nextOccurrences({ ...f, end_date: f.end_date || null, remind_time: f.remind_time }, todayIso(), 4);
+  const toggleKind = (k: PostKind) => reminder ? setKinds([k]) : setKinds((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]));
 
   async function save() {
-    if (f.frequency === 'semanal' && f.weekdays.length === 0) return toast('Escolha ao menos um dia da semana', 'error');
+    if (!client) return toast('Escolha o estabelecimento', 'error');
+    if (!kinds.length) return toast('Escolha o que vai ser postado', 'error');
+    if (!days.length) return toast('Escolha ao menos um dia', 'error');
     setBusy(true);
     try {
-      const payload = { client_id: f.client_id || null, reminder_type: f.reminder_type, title: f.title.trim() || autoTitle, body: f.body.trim() || null,
-        remind_time: f.remind_time, weekdays: f.weekdays, frequency: f.frequency, start_date: f.start_date, end_date: f.end_date || null, active: f.active };
-      if (reminder) must(await supabase.from('reminders').update(payload).eq('id', reminder.id));
-      else must(await supabase.from('reminders').insert(payload));
-      toast('Lembrete salvo'); notifyDataChanged(); onClose();
+      const rows = kinds.map((k) => ({
+        client_id: client, reminder_type: k, title: POST_KINDS.find((p) => p.type === k)!.text, body: null,
+        remind_time: time, weekdays: days, frequency: 'semanal' as Frequency, active,
+      }));
+      if (reminder) must(await supabase.from('reminders').update(rows[0]).eq('id', reminder.id));
+      else must(await supabase.from('reminders').insert(rows.map((r) => ({ ...r, start_date: todayIso() }))));
+      toast(reminder ? 'Lembrete atualizado' : rows.length > 1 ? `${rows.length} lembretes criados` : 'Lembrete criado'); notifyDataChanged(); onClose();
     } catch (e) { toast((e as Error).message, 'error'); } finally { setBusy(false); }
   }
   async function remove() {
-    if (!reminder || !(await confirm('Cancelar e excluir este lembrete? As próximas notificações não serão enviadas.'))) return;
+    if (!reminder || !(await confirm('Excluir este lembrete? As próximas notificações não serão enviadas.'))) return;
     must(await supabase.from('reminders').delete().eq('id', reminder.id)); toast('Lembrete excluído'); notifyDataChanged(); onClose();
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={reminder ? 'Editar lembrete' : 'Novo lembrete'}
+    <Modal open={open} onClose={onClose} title={reminder ? 'Editar lembrete' : 'Lembrete de postagem'}
       footer={<>{reminder && <Button variant="danger" onClick={remove}>Excluir</Button>}
         <Button variant="secondary" className="flex-1" onClick={onClose}>Cancelar</Button><Button className="flex-1" loading={busy} onClick={save}>Salvar</Button></>}>
-      <div className="space-y-4">
-        <Field label="Estabelecimento" optional><ClientSelect value={f.client_id} onChange={(v) => set('client_id', v)} allowEmpty="Geral (sem estabelecimento)" /></Field>
-        <Field label="Tipo de tarefa">
-          <Select value={f.reminder_type} onChange={(e) => set('reminder_type', e.target.value as ReminderType)}>
-            {(Object.keys(REMINDER_TYPES) as ReminderType[]).map((k) => <option key={k} value={k}>{REMINDER_TYPES[k]}</option>)}
-          </Select>
-        </Field>
-        <Field label="Texto da notificação" optional hint={`Se vazio: “${autoTitle}”`}><Input value={f.title} onChange={(e) => set('title', e.target.value)} placeholder="Ex.: Está na hora de publicar os stories de hoje." /></Field>
-        <Field label="Repetição">
-          <Tabs value={f.frequency} onChange={(v) => set('frequency', v)} items={[{ value: 'unica', label: 'Uma vez' }, { value: 'diaria', label: 'Diária' }, { value: 'semanal', label: 'Dias da semana' }, { value: 'mensal', label: 'Mensal' }]} />
-        </Field>
-        {f.frequency === 'semanal' && (
-          <Field label="Dias da semana">
-            <div className="space-y-2">
-              <DayPicker value={f.weekdays} onChange={(v) => set('weekdays', v)} />
-              <div className="flex gap-2 text-xs">
-                <button type="button" className="text-lime" onClick={() => set('weekdays', [1, 2, 3, 4, 5])}>Seg a sex</button>
-                <button type="button" className="text-mist/60" onClick={() => set('weekdays', [0, 1, 2, 3, 4, 5, 6])}>Todos</button>
-              </div>
-            </div>
-          </Field>
-        )}
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Horário"><Input type="time" value={f.remind_time} onChange={(e) => set('remind_time', e.target.value)} /></Field>
-          <Field label={f.frequency === 'unica' ? 'Data' : 'Início'}><Input type="date" value={f.start_date} onChange={(e) => set('start_date', e.target.value)} /></Field>
-        </div>
-        {f.frequency !== 'unica' && <Field label="Término" optional><Input type="date" value={f.end_date} onChange={(e) => set('end_date', e.target.value)} /></Field>}
-        <Toggle checked={f.active} onChange={(v) => set('active', v)} label={f.active ? 'Ativo' : 'Desativado'} />
-        {f.active && preview.length > 0 && (
-          <div className="rounded-2xl bg-white/[0.03] p-3 text-xs text-mist/60 ring-1 ring-white/[0.06]">
-            Próximos avisos: {preview.map((p) => fmtDate(p.slice(0, 10), 'EEE dd/MM') + ' ' + p.slice(11)).join(' · ')}
+      <div className="space-y-5">
+        <Field label="Estabelecimento" required><ClientSelect value={client} onChange={setClient} /></Field>
+        <Field label={reminder ? 'O que postar' : 'O que postar (pode escolher mais de um)'}>
+          <div className="grid grid-cols-3 gap-2">
+            {POST_KINDS.map((k) => {
+              const on = kinds.includes(k.type);
+              return (
+                <button key={k.type} type="button" onClick={() => toggleKind(k.type)}
+                  className={`flex flex-col items-center gap-1 rounded-3xl py-4 text-sm font-semibold ring-1 transition ${on ? 'bg-lime text-graphite shadow-glow ring-lime' : 'bg-white/[0.04] text-mist/75 ring-white/10'}`}>
+                  <span className="text-2xl">{k.emoji}</span>{k.label}
+                </button>
+              );
+            })}
           </div>
-        )}
+        </Field>
+        <Field label="Dias">
+          <div className="space-y-2">
+            <DayPicker value={days} onChange={setDays} />
+            <div className="flex gap-3 text-xs font-semibold">
+              <button type="button" className="text-lime" onClick={() => setDays([1, 2, 3, 4, 5])}>Seg a sex</button>
+              <button type="button" className="text-mist/60" onClick={() => setDays([0, 1, 2, 3, 4, 5, 6])}>Todos os dias</button>
+            </div>
+          </div>
+        </Field>
+        <Field label="Horário"><Input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></Field>
+        {reminder && <Toggle checked={active} onChange={setActive} label={active ? 'Ativo' : 'Pausado'} />}
+        <div className="rounded-3xl bg-white/[0.03] p-4 text-sm text-mist/65 ring-1 ring-white/[0.06]">
+          🔔 Você vai receber: <span className="text-white">“{POST_KINDS.find((k) => k.type === kinds[0])?.text ?? '—'}”</span>
+        </div>
       </div>
       {dialog}
     </Modal>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111312" />
+  <title>ORYON Studio</title>
+  <link rel="icon" href="favicon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="card">
+    <div class="brand"><div class="icon"><img src="oryon-mark.svg" width="28" height="28" alt="" /></div><div><b>ORYON</b><i>studio</i></div></div>
+    <h1>Tudo <em>certo!</em></h1>
+    <p>Pode voltar ao app ORYON Studio e entrar com seu e-mail e senha.</p>
+  </main>
+  <script>
+    // Link de recuperação que caiu na página inicial: envia para a página de nova senha
+    if (/type=recovery/.test(location.hash)) location.replace('redefinir-senha/' + location.hash);
+  </script>
+</body>
+</html>

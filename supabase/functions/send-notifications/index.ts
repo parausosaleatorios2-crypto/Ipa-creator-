@@ -1,7 +1,7 @@
 // =====================================================================
 // ORYON Studio — Edge Function "send-notifications"
 // Executada a cada minuto pelo pg_cron (ver supabase/cron.sql).
-// Verifica lembretes recorrentes, gravações e vencimentos de cada
+// Verifica os lembretes de postagem (Stories, Reels, posts) de cada
 // usuário no fuso dele e envia push real:
 //   • Web Push (VAPID) → PWA no iPhone/Android/computador
 //   • APNs            → app nativo iOS (Capacitor), se configurado
@@ -109,14 +109,9 @@ async function notifyOnce(db: SupabaseClient, row: {
   return n;
 }
 
-const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
-const addDays = (date: string, n: number) => new Date(Date.parse(date + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10);
-const ddmm = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
-const hFmt = (t: string) => (t.slice(3, 5) === '00' ? `${+t.slice(0, 2)}h` : `${+t.slice(0, 2)}h${t.slice(3, 5)}`);
 
 async function runScheduler(db: SupabaseClient) {
-  const stats = { lembretes: 0, gravacoes: 0, pagamentos: 0, adiadas: 0 };
-  const nowMs = Date.now();
+  const stats = { lembretes: 0, adiadas: 0 };
   const { data: profiles } = await db.from('profiles').select('*');
 
   for (const p of profiles ?? []) {
@@ -137,42 +132,7 @@ async function runScheduler(db: SupabaseClient) {
       });
     }
 
-    // 2) Gravações (hoje e amanhã, para antecedências de até 1 dia)
-    if (p.notify_recordings) {
-      const { data: recs } = await db.from('recordings').select('*').eq('user_id', p.id)
-        .in('status', ['agendada', 'confirmada']).gte('recording_date', now.date).lte('recording_date', addDays(now.date, 2));
-      for (const r of recs ?? []) {
-        const mins = r.remind_minutes_before ?? p.recording_notify_minutes;
-        const startUtc = Date.parse(zonedToUtcIso(r.recording_date, r.start_time.slice(0, 5), tz));
-        const at = startUtc - mins * 60000;
-        if (nowMs < at || nowMs - at >= WINDOW_MIN * 60000) continue;
-        const name = cname(r.client_id) ?? 'cliente';
-        const quando = r.recording_date === now.date ? 'hoje' : r.recording_date === addDays(now.date, 1) ? 'amanhã' : `em ${ddmm(r.recording_date)}`;
-        stats.gravacoes += await notifyOnce(db, {
-          user_id: p.id, source: 'gravacao', ref_id: r.id, client_id: r.client_id, title: 'Gravação agendada',
-          body: `Você tem uma gravação na ${name} ${quando} às ${hFmt(r.start_time)}.`, url: '/', scheduled_for: new Date(at).toISOString(),
-        });
-      }
-    }
-
-    // 3) Pagamentos próximos do vencimento / vencendo hoje
-    if (p.notify_payments) {
-      const t = (p.payment_notify_time as string).slice(0, 5);
-      const diff = now.minutes - (+t.slice(0, 2) * 60 + +t.slice(3, 5));
-      if (diff >= 0 && diff < WINDOW_MIN) {
-        const soon = addDays(now.date, p.payment_notify_days);
-        const { data: inst } = await db.from('installments_status').select('*').eq('user_id', p.id).neq('status', 'pago').in('due_date', [...new Set([now.date, soon])]);
-        for (const i of inst ?? []) {
-          const tipo = i.invoice_kind === 'mensal' ? (i.label?.startsWith('Semana') ? ' semanal' : ' mensal') : '';
-          const hoje = i.due_date === now.date;
-          stats.pagamentos += await notifyOnce(db, {
-            user_id: p.id, source: 'pagamento', ref_id: i.id, client_id: i.client_id, title: hoje ? 'Pagamento vence hoje' : 'Pagamento pendente',
-            body: `O pagamento${tipo} da ${i.client_name} ${hoje ? 'vence hoje' : `está próximo do vencimento (${ddmm(i.due_date)})`} — ${brl(Number(i.balance))}.`,
-            url: '/', scheduled_for: zonedToUtcIso(now.date, t, tz),
-          });
-        }
-      }
-    }
+    // Gravações e pagamentos não geram notificação: o app só lembra de postar.
   }
 
   // 4) Notificações adiadas ("Adiar") que chegaram na hora
@@ -198,7 +158,7 @@ Deno.serve(async (req) => {
     if (!user) return json({ error: 'Não autenticado' }, 401);
     const n = await notifyOnce(db, {
       user_id: user.id, source: 'sistema', ref_id: crypto.randomUUID(), client_id: null, title: 'ORYON Studio',
-      body: 'Notificações funcionando! Você receberá seus lembretes aqui. ✅', url: '/', scheduled_for: new Date().toISOString(),
+      body: 'Notificações funcionando! Você vai receber aqui os lembretes de postagem. ✅', url: '/', scheduled_for: new Date().toISOString(),
     });
     return json({ message: n ? `Teste enviado para ${n} dispositivo(s)` : 'Nenhum dispositivo inscrito — ative as notificações primeiro.' });
   }

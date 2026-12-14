@@ -82,24 +82,40 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div className="text-sm text-mist/55">{cap(fmtLong(today))}</div>
-          <h1 className="font-display text-2xl font-semibold text-white sm:text-[28px]">{greet}{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''} 👋</h1>
+      {/* Hero */}
+      <section className="noise relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#1F231F] via-[#161917] to-[#111312] p-6 ring-1 ring-white/[0.07] sm:p-8 animate-rise">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-lime/20 blur-3xl" />
+        <div className="grid-bg pointer-events-none absolute inset-0 opacity-40 [mask-image:linear-gradient(to_left,black,transparent_70%)]" />
+        <div className="relative flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <div className="text-[12px] font-semibold uppercase tracking-[0.2em] text-lime/80">{cap(fmtLong(today))}</div>
+            <h1 className="mt-2 font-display text-[34px] font-semibold leading-[1.02] text-white sm:text-[46px]">
+              {greet},<br /><span className="font-serif text-[40px] font-normal italic text-gradient animate-shimmer sm:text-[54px]">{profile?.full_name?.split(' ')[0] ?? 'criador'}</span>
+            </h1>
+            <p className="mt-3 max-w-md text-sm text-mist/60">
+              {todayRecs.length ? `${todayRecs.length} gravação(ões) hoje · ` : ''}{priority.length ? `${priority.length} tarefa(s) para fazer hoje` : 'Tudo em dia por aqui ✨'}
+            </p>
+          </div>
+          <div className="flex gap-6">
+            <div><div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mist/45">Recebido no mês</div>
+              <div className="mt-1 font-display text-3xl font-semibold tabular-nums text-white">{money(data.fin.recebido)}</div></div>
+            <div className="hidden sm:block"><div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mist/45">Semana</div>
+              <div className="mt-1 font-display text-3xl font-semibold tabular-nums text-lime">{data.tasks.length ? Math.round((weekDone / data.tasks.length) * 100) : 0}%</div></div>
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* Atalhos */}
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-5 sm:px-0">
         {shortcuts.map((s) => (
-          <Link key={s.label} to={s.to} className="flex shrink-0 items-center gap-2.5 rounded-2xl bg-graphite-800 px-4 py-3 text-sm font-medium text-white ring-1 ring-white/[0.06] transition hover:ring-lime/50">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-lime/15 text-lime"><s.icon className="h-4 w-4" /></span>{s.label}
+          <Link key={s.label} to={s.to} className="glass flex shrink-0 items-center gap-2.5 rounded-full py-2 pl-2 pr-4 text-sm font-semibold text-white ring-1 ring-white/[0.07] transition duration-200 hover:-translate-y-0.5 hover:ring-lime/50">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-lime text-graphite"><s.icon className="h-4 w-4" strokeWidth={2.4} /></span>{s.label}
           </Link>
         ))}
       </div>
 
       {/* Indicadores */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="stagger grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Faturamento do mês" value={money(data.fin.faturamento)} hint={`Recebido ${money(data.fin.recebido)}`} accent onClick={() => nav('/financeiro')} />
         <Stat label="Clientes ativos" value={data.clients.length} icon={<Users className="h-4 w-4" />} onClick={() => nav('/clientes')} />
         <Stat label="Gravações hoje" value={todayRecs.length} hint={`${upcoming.length} nos próximos dias`} icon={<CalendarClock className="h-4 w-4" />} onClick={() => nav('/agenda')} />

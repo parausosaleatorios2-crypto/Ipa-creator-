@@ -12,10 +12,10 @@ export function Button({ variant = 'primary', size = 'md', loading, className, c
       {...p}
       disabled={p.disabled || loading}
       className={clsx(
-        'inline-flex select-none items-center justify-center gap-2 rounded-xl font-medium transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50',
-        size === 'sm' && 'h-8 px-3 text-xs', size === 'md' && 'h-10 px-4 text-sm', size === 'lg' && 'h-12 px-5 text-[15px]',
-        variant === 'primary' && 'bg-lime text-graphite hover:bg-lime-300',
-        variant === 'secondary' && 'bg-white/[0.06] text-white ring-1 ring-white/10 hover:bg-white/10',
+        'inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold tracking-[-0.01em] transition duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50',
+        size === 'sm' && 'h-8 px-3.5 text-xs', size === 'md' && 'h-11 px-5 text-sm', size === 'lg' && 'h-12 px-6 text-[15px]',
+        variant === 'primary' && 'bg-lime text-graphite shadow-glow hover:-translate-y-px hover:bg-[#C6F75A]',
+        variant === 'secondary' && 'bg-white/[0.06] text-white ring-1 ring-white/10 backdrop-blur hover:bg-white/[0.1]',
         variant === 'ghost' && 'text-mist/80 hover:bg-white/5 hover:text-white',
         variant === 'danger' && 'bg-red-500/15 text-red-300 ring-1 ring-red-500/30 hover:bg-red-500/25',
         className,
@@ -39,10 +39,10 @@ export function IconButton({ className, label, children, ...p }: ButtonHTMLAttri
 /* ---------------- Cartões ---------------- */
 export function Card({ className, children, title, action, pad = true }: { className?: string; children: ReactNode; title?: ReactNode; action?: ReactNode; pad?: boolean }) {
   return (
-    <section className={clsx('rounded-2xl bg-graphite-800 shadow-card ring-1 ring-white/[0.06]', pad && 'p-4 sm:p-5', className)}>
+    <section className={clsx('glass relative rounded-3xl shadow-card ring-1 ring-white/[0.07]', pad && 'p-4 sm:p-6', className)}>
       {(title || action) && (
         <header className={clsx('mb-3 flex items-center justify-between gap-2', !pad && 'px-4 pt-4 sm:px-5')}>
-          <h3 className="font-display text-[15px] font-semibold text-white">{title}</h3>
+          <h3 className="font-display text-[17px] font-semibold text-white">{title}</h3>
           {action}
         </header>
       )}
@@ -54,13 +54,14 @@ export function Card({ className, children, title, action, pad = true }: { class
 export function Stat({ label, value, hint, accent, icon, onClick }: { label: string; value: ReactNode; hint?: ReactNode; accent?: boolean; icon?: ReactNode; onClick?: () => void }) {
   return (
     <button type="button" onClick={onClick} disabled={!onClick}
-      className={clsx('group flex flex-col rounded-2xl p-4 text-left ring-1 transition disabled:cursor-default',
-        accent ? 'bg-lime text-graphite ring-lime' : 'bg-graphite-800 ring-white/[0.06] enabled:hover:ring-lime/40')}>
-      <div className={clsx('flex items-center justify-between text-xs font-medium', accent ? 'text-graphite/70' : 'text-mist/60')}>
-        <span>{label}</span>{icon}
+      className={clsx('noise group relative flex flex-col overflow-hidden rounded-3xl p-4 text-left ring-1 transition duration-300 disabled:cursor-default sm:p-5',
+        accent ? 'lime-gradient text-graphite shadow-glow ring-lime/60' : 'glass ring-white/[0.07] enabled:hover:-translate-y-0.5 enabled:hover:ring-lime/40')}>
+      <div className={clsx('flex items-start justify-between gap-2 text-[12px] font-semibold leading-tight sm:uppercase sm:tracking-[0.06em]', accent ? 'text-graphite/65' : 'text-mist/55')}>
+        <span className="line-clamp-2">{label}</span>
+        {icon && <span className={clsx('hidden h-8 w-8 shrink-0 place-items-center rounded-full sm:grid', accent ? 'bg-graphite/10' : 'bg-lime/10 text-lime')}>{icon}</span>}
       </div>
-      <div className={clsx('mt-2 font-display text-2xl font-semibold tabular-nums', accent ? 'text-graphite' : 'text-white')}>{value}</div>
-      {hint && <div className={clsx('mt-1 text-xs', accent ? 'text-graphite/70' : 'text-mist/50')}>{hint}</div>}
+      <div className={clsx('mt-3 font-display text-[26px] font-semibold leading-none tabular-nums sm:text-[30px]', accent ? 'text-graphite' : 'text-white')}>{value}</div>
+      {hint && <div className={clsx('mt-2 text-xs', accent ? 'text-graphite/70' : 'text-mist/50')}>{hint}</div>}
     </button>
   );
 }
@@ -81,15 +82,15 @@ export function Field({ label, required, optional, error, hint, children, classN
   );
 }
 
-const inputCls = 'w-full rounded-xl bg-graphite-950/70 px-3.5 text-[15px] text-white placeholder:text-mist/30 ring-1 ring-white/10 outline-none transition focus:ring-2 focus:ring-lime/70';
+const inputCls = 'w-full rounded-2xl bg-black/25 px-4 text-[15px] text-white placeholder:text-mist/30 ring-1 ring-white/10 outline-none transition focus:bg-black/35 focus:ring-2 focus:ring-lime/70';
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }>(function Input({ className, invalid, ...p }, ref) {
-  return <input ref={ref} {...p} className={clsx(inputCls, 'h-11', invalid && 'ring-red-400/70', className)} />;
+  return <input ref={ref} {...p} className={clsx(inputCls, 'h-12', invalid && 'ring-red-400/70', className)} />;
 });
 export function Textarea({ className, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return <textarea rows={3} {...p} className={clsx(inputCls, 'py-2.5', className)} />;
 }
 export function Select({ className, children, ...p }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...p} className={clsx(inputCls, 'h-11 appearance-none bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-9', className)}
+  return <select {...p} className={clsx(inputCls, 'h-12 appearance-none bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-9', className)}
     style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E8EBE7' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}>{children}</select>;
 }
 export function MoneyInput({ value, onChange, ...p }: { value: number | ''; onChange: (v: number | '') => void } & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
@@ -138,7 +139,7 @@ export function DayPicker({ value, onChange, labels = ['D', 'S', 'T', 'Q', 'Q', 
 /* ---------------- Badges / progresso ---------------- */
 export function Badge({ tone = 'neutral', children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
   return (
-    <span className={clsx('inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold',
+    <span className={clsx('inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wide',
       tone === 'lime' && 'bg-lime/15 text-lime', tone === 'neutral' && 'bg-white/10 text-mist/80',
       tone === 'red' && 'bg-red-500/15 text-red-300', tone === 'amber' && 'bg-amber-400/15 text-amber-300',
       tone === 'blue' && 'bg-sky-400/15 text-sky-300', className)}>
@@ -150,7 +151,7 @@ export function Progress({ value, max, className }: { value: number; max: number
   const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
   return (
     <div className={clsx('h-2 w-full overflow-hidden rounded-full bg-white/10', className)}>
-      <div className="h-full rounded-full bg-lime transition-all" style={{ width: `${pct}%` }} />
+      <div className="h-full rounded-full bg-gradient-to-r from-lime/70 to-lime transition-all duration-700" style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -169,11 +170,11 @@ export function Ring({ value, max, size = 64 }: { value: number; max: number; si
 /* ---------------- Tabs ---------------- */
 export function Tabs<T extends string>({ value, onChange, items, className }: { value: T; onChange: (v: T) => void; items: { value: T; label: ReactNode }[]; className?: string }) {
   return (
-    <div className={clsx('no-scrollbar flex gap-1 overflow-x-auto rounded-xl bg-graphite-950/60 p-1 ring-1 ring-white/[0.06]', className)}>
+    <div className={clsx('no-scrollbar flex gap-1 overflow-x-auto rounded-full bg-black/25 p-1 ring-1 ring-white/[0.07]', className)}>
       {items.map((it) => (
         <button key={it.value} type="button" onClick={() => onChange(it.value)}
-          className={clsx('whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] font-medium transition',
-            value === it.value ? 'bg-lime text-graphite' : 'text-mist/70 hover:text-white')}>
+          className={clsx('whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition duration-200',
+            value === it.value ? 'bg-lime text-graphite shadow-glow' : 'text-mist/65 hover:text-white')}>
           {it.label}
         </button>
       ))}
@@ -193,10 +194,10 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade" onClick={onClose} />
-      <div className={clsx('relative flex max-h-[92dvh] w-full flex-col rounded-t-3xl bg-graphite-800 ring-1 ring-white/10 animate-sheet sm:rounded-3xl', wide ? 'sm:max-w-2xl' : 'sm:max-w-lg')}>
+      <div className={clsx('relative flex max-h-[92dvh] w-full flex-col rounded-t-[28px] bg-[#1B1E1C]/95 shadow-lift ring-1 ring-white/10 backdrop-blur-2xl animate-sheet sm:rounded-[28px]', wide ? 'sm:max-w-2xl' : 'sm:max-w-lg')}>
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
         <header className="flex items-center justify-between px-5 pb-2 pt-3 sm:pt-5">
-          <h2 className="font-display text-lg font-semibold text-white">{title}</h2>
+          <h2 className="font-display text-xl font-semibold text-white">{title}</h2>
           <IconButton label="Fechar" onClick={onClose}><X className="h-5 w-5" /></IconButton>
         </header>
         <div className="flex-1 overflow-y-auto px-5 pb-4">{children}</div>
@@ -209,9 +210,9 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
 /* ---------------- Estados ---------------- */
 export function Empty({ title, text, action, icon }: { title: string; text?: string; action?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 px-6 py-10 text-center">
-      <div className="mb-3 grid h-11 w-11 place-items-center rounded-2xl bg-white/5 text-mist/50">{icon ?? <Inbox className="h-5 w-5" />}</div>
-      <div className="font-medium text-white">{title}</div>
+    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-white/10 px-6 py-10 text-center">
+      <div className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-lime/10 text-lime">{icon ?? <Inbox className="h-5 w-5" />}</div>
+      <div className="font-display text-lg font-semibold text-white">{title}</div>
       {text && <p className="mt-1 max-w-xs text-sm text-mist/55">{text}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -228,12 +229,15 @@ export function ErrorBox({ error, onRetry }: { error: string; onRetry?: () => vo
   );
 }
 
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
+export function PageHeader({ title, subtitle, actions, eyebrow }: { title: string; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: string }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-6 flex animate-rise flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-white sm:text-[28px]">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-mist/55">{subtitle}</p>}
+        <div className="mb-1.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-lime/80">
+          <span className="h-1.5 w-1.5 rounded-full bg-lime" />{eyebrow ?? 'ORYON Studio'}
+        </div>
+        <h1 className="font-display text-[32px] font-semibold leading-[1.05] text-white sm:text-[40px]">{title}</h1>
+        {subtitle && <p className="mt-2 text-sm text-mist/55">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>

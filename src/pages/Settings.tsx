@@ -103,24 +103,9 @@ export default function Settings() {
         </Card>
 
         <div className="lg:col-span-2"><PushCard /></div>
-        <Card title="Preferências de notificações">
+        <Card title="Lembretes de postagem">
           <div className="space-y-4">
-            <Toggle checked={p.notify_recordings} onChange={(v) => set('notify_recordings', v)} label="Avisar sobre gravações agendadas" />
-            <Field label="Antecedência padrão das gravações">
-              <Select value={p.recording_notify_minutes} onChange={(e) => set('recording_notify_minutes', +e.target.value)}>
-                {[[0, 'No horário'], [15, '15 minutos'], [30, '30 minutos'], [60, '1 hora'], [120, '2 horas'], [1440, '1 dia']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </Select>
-            </Field>
-            <Toggle checked={p.notify_payments} onChange={(v) => set('notify_payments', v)} label="Avisar sobre vencimentos de pagamentos" />
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Dias antes do vencimento"><Input type="number" min={0} max={30} value={p.payment_notify_days} onChange={(e) => set('payment_notify_days', +e.target.value)} /></Field>
-              <Field label="Horário do aviso"><Input type="time" value={hhmm(p.payment_notify_time)} onChange={(e) => set('payment_notify_time', e.target.value)} /></Field>
-            </div>
-          </div>
-        </Card>
-        <Card title="Horários padrão">
-          <div className="space-y-4">
-            <Field label="Horário padrão dos novos lembretes"><Input type="time" value={hhmm(p.default_reminder_time)} onChange={(e) => set('default_reminder_time', e.target.value)} /></Field>
+            <Field label="Horário padrão dos novos lembretes" hint="As notificações servem só para lembrar de postar Stories, Reels e posts."><Input type="time" value={hhmm(p.default_reminder_time)} onChange={(e) => set('default_reminder_time', e.target.value)} /></Field>
             <Field label="Fuso horário"><Select value={p.timezone} onChange={(e) => set('timezone', e.target.value)}>
               {['America/Sao_Paulo', 'America/Manaus', 'America/Cuiaba', 'America/Belem', 'America/Fortaleza', 'America/Recife', 'America/Bahia', 'America/Rio_Branco', 'America/Noronha'].map((z) => <option key={z}>{z}</option>)}
             </Select></Field>

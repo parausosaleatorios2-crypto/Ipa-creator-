@@ -59,7 +59,7 @@ export default function Reminders() {
 
   return (
     <div>
-      <PageHeader title="Lembretes" subtitle="Seu assistente pessoal — notificações recorrentes"
+      <PageHeader title="Lembretes" eyebrow="Notificações" subtitle="Avisos para postar Stories, Reels e posts de cada cliente"
         actions={<><Button variant="secondary" onClick={createDefaults}><Wand2 className="h-4 w-4" /> Criar a partir dos pacotes</Button>
           <Button onClick={() => setModal({})}><Plus className="h-4 w-4" /> Novo lembrete</Button></>} />
       <div className="mb-5"><PushCard /></div>
