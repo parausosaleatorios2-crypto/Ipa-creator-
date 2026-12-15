@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Plus, Wand2 } from 'lucide-react';
 import { supabase, must } from '@/lib/supabase';
-import { useAsync } from '@/hooks/useAsync';
+import { useAsync, notifyDataChanged } from '@/hooks/useAsync';
 import { hhmm, REMINDER_TYPES, WEEKDAYS_SHORT, fmtDate } from '@/lib/format';
 import type { Client, Contract, Reminder } from '@/lib/types';
 import { Badge, Button, Card, Empty, PageHeader, Select, Spinner, Toggle, useToast } from '@/components/ui';
@@ -33,7 +33,7 @@ export default function Reminders() {
   async function toggle(r: Reminder, active: boolean) {
     setData((d) => d && { ...d, rem: d.rem.map((x) => (x.id === r.id ? { ...x, active } : x)) });
     const { error } = await supabase.from('reminders').update({ active }).eq('id', r.id);
-    if (error) { toast(error.message, 'error'); reload(true); }
+    if (error) { toast(error.message, 'error'); reload(true); } else notifyDataChanged();
   }
 
   /** Cria os lembretes padrão a partir dos pacotes ativos. */
@@ -54,7 +54,7 @@ export default function Reminders() {
     });
     if (!rows.length) return toast(contracts.length ? 'Os lembretes padrão já existem' : 'Nenhum contrato ativo', contracts.length ? 'ok' : 'error');
     must(await supabase.from('reminders').insert(rows));
-    toast(`${rows.length} lembretes criados`); reload(true);
+    toast(`${rows.length} lembretes criados`); notifyDataChanged(); reload(true);
   }
 
   return (

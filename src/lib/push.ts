@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { supabase } from './supabase';
+import { initLocalRouting, syncLocalReminders, testLocalNotification } from './localReminders';
 
 const VAPID = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined;
 
@@ -12,9 +13,9 @@ export type PushState = 'ativo' | 'negado' | 'inativo' | 'indisponivel' | 'insta
 
 export async function pushState(): Promise<PushState> {
   if (isNative()) {
-    const { PushNotifications } = await import('@capacitor/push-notifications');
-    const p = await PushNotifications.checkPermissions();
-    return p.receive === 'granted' ? 'ativo' : p.receive === 'denied' ? 'negado' : 'inativo';
+    const { LocalNotifications } = await import('@capacitor/local-notifications');
+    const p = await LocalNotifications.checkPermissions();
+    return p.display === 'granted' ? 'ativo' : p.display === 'denied' ? 'negado' : 'inativo';
   }
   if (isIOS() && !isStandalone()) return 'instalar';      // iOS exige app na Tela de Início
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return 'indisponivel';
@@ -31,26 +32,17 @@ function urlBase64ToUint8Array(base64: string) {
 }
 
 /** Pede permissão e registra este dispositivo para receber push. */
-export async function enablePush(): Promise<void> {
+export async function enablePush(): Promise<string | void> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('Faça login para ativar as notificações.');
 
+  // App nativo: notificações LOCAIS (funcionam com Apple ID gratuito e com o app fechado)
   if (isNative()) {
-    const { PushNotifications } = await import('@capacitor/push-notifications');
-    const perm = await PushNotifications.requestPermissions();
-    if (perm.receive !== 'granted') throw new Error('Permissão de notificações negada nos Ajustes do iPhone.');
-    await new Promise<void>((resolve, reject) => {
-      PushNotifications.addListener('registration', async (t) => {
-        const { error } = await supabase.from('push_subscriptions').upsert(
-          { platform: 'ios', device_token: t.value, user_agent: 'ORYON iOS', last_used_at: new Date().toISOString() },
-          { onConflict: 'device_token', ignoreDuplicates: false });
-        error ? reject(new Error(error.message)) : resolve();
-      });
-      PushNotifications.addListener('registrationError', () => reject(new Error(
-        'O iPhone não liberou o push para este app. Apps instalados com Apple ID gratuito não podem receber push — use a versão web instalada na Tela de Início, ou assine com uma conta Apple Developer.')));
-      PushNotifications.register();
-    });
-    return;
+    const { LocalNotifications } = await import('@capacitor/local-notifications');
+    const perm = await LocalNotifications.requestPermissions();
+    if (perm.display !== 'granted') throw new Error('Permissão negada. Libere em Ajustes do iPhone › Notificações › ORYON.');
+    const n = await syncLocalReminders();
+    return n ? `Notificações ativadas ✓ — ${n} horário(s) de lembrete agendados` : 'Notificações ativadas ✓ — agora crie seus lembretes de postagem';
   }
 
   if (isIOS() && !isStandalone())
@@ -73,9 +65,9 @@ export async function enablePush(): Promise<void> {
 
 export async function disablePush(): Promise<void> {
   if (isNative()) {
-    const { PushNotifications } = await import('@capacitor/push-notifications');
-    await PushNotifications.unregister();
-    await supabase.from('push_subscriptions').delete().eq('platform', 'ios');
+    const { LocalNotifications } = await import('@capacitor/local-notifications');
+    const pending = await LocalNotifications.getPending();
+    if (pending.notifications.length) await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
     return;
   }
   const reg = await navigator.serviceWorker.getRegistration();
@@ -85,6 +77,7 @@ export async function disablePush(): Promise<void> {
 
 /** Dispara uma notificação de teste pelo servidor (Edge Function). */
 export async function sendTestPush(): Promise<string> {
+  if (isNative()) { await testLocalNotification(); return 'Teste em 3 segundos — pode bloquear a tela 🔔'; }
   const { data, error } = await supabase.functions.invoke('send-notifications', { body: { test: true } });
   if (error) throw new Error('Não foi possível falar com o servidor de notificações. Confira se a Edge Function foi publicada.');
   return (data as { message?: string })?.message ?? 'Enviado';
@@ -92,10 +85,5 @@ export async function sendTestPush(): Promise<string> {
 
 /** No app nativo: ao tocar na notificação, abre a tela correspondente. */
 export async function initNativePushRouting(navigate: (url: string) => void) {
-  if (!isNative()) return;
-  const { PushNotifications } = await import('@capacitor/push-notifications');
-  PushNotifications.addListener('pushNotificationActionPerformed', (a) => {
-    const url = (a.notification.data as { url?: string })?.url;
-    if (url) navigate(url);
-  });
+  await initLocalRouting(navigate);
 }

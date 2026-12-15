@@ -15,10 +15,11 @@ O projeto já contém o app iOS gerado pelo **Capacitor 7** em `ios/`:
 |---|---|---|
 | Instalar no seu iPhone | ✅ (Sideloadly/AltStore ou Xcode) | ✅ |
 | Validade da instalação | 7 dias (reinstalar) | 1 ano (ad-hoc) / TestFlight |
-| **Push nativo (APNs)** | ❌ não permitido pela Apple | ✅ |
+| **Lembretes de postagem (notificações locais)** | ✅ agendados no próprio iPhone | ✅ |
+| Push vindo do servidor (APNs) | ❌ não permitido pela Apple | ✅ |
 | Mac necessário | só para o Xcode; não para o GitHub Actions | idem |
 
-**Recomendação:** use a **PWA** (docs/INSTALACAO.md) — ela já tem push real no iPhone sem custo. Gere o `.ipa` quando tiver a conta Apple Developer.
+No app instalado pelo IPA, os lembretes de postagem são **notificações locais**: o app agenda no próprio iPhone (até 60 horários, agrupando clientes do mesmo horário) e elas chegam mesmo com o app fechado. A agenda é refeita sempre que você cria, edita ou pausa um lembrete, e toda vez que o app abre.
 
 ---
 

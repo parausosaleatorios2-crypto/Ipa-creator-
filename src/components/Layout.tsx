@@ -7,6 +7,7 @@ import { Modal } from './ui';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { initNativePushRouting } from '@/lib/push';
+import { syncLocalReminders } from '@/lib/localReminders';
 import { useTheme } from '@/lib/theme';
 
 // Menu simples: 4 telas principais + "Mais"
@@ -56,7 +57,13 @@ export default function Layout() {
     };
     navigator.serviceWorker?.addEventListener('message', onMsg);
     initNativePushRouting((url) => nav(url));
-    return () => navigator.serviceWorker?.removeEventListener('message', onMsg);
+    // Lembretes como notificações locais do iPhone: refaz ao abrir e quando algo muda
+    let t: ReturnType<typeof setTimeout>;
+    const resync = () => { clearTimeout(t); t = setTimeout(() => { syncLocalReminders().catch(() => {}); }, 800); };
+    resync();
+    window.addEventListener('oryon:data-changed', resync);
+    document.addEventListener('visibilitychange', resync);
+    return () => { navigator.serviceWorker?.removeEventListener('message', onMsg); window.removeEventListener('oryon:data-changed', resync); document.removeEventListener('visibilitychange', resync); };
   }, [nav]);
   useEffect(() => { setMore(false); window.scrollTo(0, 0); }, [loc.pathname]);
   // Modo compacto: reduz a escala da interface (Tailwind usa rem)
