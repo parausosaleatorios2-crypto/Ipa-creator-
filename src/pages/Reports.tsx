@@ -30,7 +30,7 @@ export default function Reports() {
   const { data, loading } = useAsync(async () => {
     const [inst, invoices, payments, clients, recs, contents, deliveries] = await Promise.all([
       supabase.from('installments_status').select('*').lte('due_date', end).or(`due_date.gte.${start},status.eq.atrasado`).then(must),
-      supabase.from('invoices').select('*, contracts(package_name), clients(name)').gte('competence', start.slice(0, 8) + '01').lte('competence', end).then(must),
+      supabase.from('invoices').select('*, contracts(package_name), clients(name)').is('canceled_at', null).gte('competence', start.slice(0, 8) + '01').lte('competence', end).then(must),
       supabase.from('payments').select('*').gte('paid_at', start).lte('paid_at', end).then(must),
       supabase.from('clients').select('id,status,created_at').then(must),
       supabase.from('recordings').select('id,status,recording_date').gte('recording_date', start).lte('recording_date', end).then(must),

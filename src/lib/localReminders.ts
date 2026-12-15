@@ -4,6 +4,7 @@
 import { Capacitor } from '@capacitor/core';
 import { supabase } from './supabase';
 import type { Reminder } from './types';
+import { occursOn } from './schedule';
 
 const KIND: Record<string, { label: string; emoji: string }> = {
   publicar_stories: { label: 'Stories', emoji: '📱' },
@@ -13,23 +14,34 @@ const KIND: Record<string, { label: string; emoji: string }> = {
 
 export const canUseLocal = () => Capacitor.isNativePlatform();
 
-/** Agrupa lembretes do mesmo dia e horário numa notificação só (iOS permite até 64 agendadas). */
-export function buildSchedule(reminders: Reminder[], clientName: (id: string | null) => string, today: string) {
-  const slots = new Map<string, { weekday: number; hour: number; minute: number; lines: string[] }>();
-  for (const r of reminders) {
-    if (!r.active || (r.end_date && r.end_date < today)) continue;
-    const days = r.frequency === 'diaria' ? [0, 1, 2, 3, 4, 5, 6] : r.frequency === 'semanal' ? r.weekdays : [];
-    const [h, m] = r.remind_time.split(':').map(Number);
-    const k = KIND[r.reminder_type];
-    const line = k ? `${k.emoji} ${k.label} · ${clientName(r.client_id)}` : `🔔 ${r.title}`;
-    for (const wd of days) {
-      const key = `${wd}-${h}-${m}`;
-      const slot = slots.get(key) ?? { weekday: wd, hour: h, minute: m, lines: [] };
+const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/**
+ * Monta a agenda dos próximos `days` dias: uma notificação por data+horário,
+ * agrupando clientes do mesmo horário e PULANDO o que já foi marcado como postado.
+ * (iOS permite até 64 notificações agendadas; usamos no máximo 60.)
+ */
+export function buildSchedule(reminders: Reminder[], clientName: (id: string | null) => string, now: Date,
+  done: Set<string> = new Set(), days = 14) {
+  const slots = new Map<string, { at: Date; date: string; lines: string[] }>();
+  for (let i = 0; i < days; i++) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    const date = isoDay(day);
+    for (const r of reminders) {
+      if (!occursOn(r, date, day.getDay())) continue;
+      if (done.has(`${r.id}|${date}`)) continue;            // já postado → sem notificação
+      const [h, m] = r.remind_time.split(':').map(Number);
+      const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m);
+      if (at.getTime() <= now.getTime()) continue;            // horário já passou
+      const k = KIND[r.reminder_type];
+      const line = k ? `${k.emoji} ${k.label} · ${clientName(r.client_id)}` : `🔔 ${r.title}`;
+      const key = `${date}-${h}-${m}`;
+      const slot = slots.get(key) ?? { at, date, lines: [] };
       slot.lines.push(line);
       slots.set(key, slot);
     }
   }
-  return [...slots.values()].sort((a, b) => a.weekday - b.weekday || a.hour - b.hour || a.minute - b.minute).slice(0, 60);
+  return [...slots.values()].sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, 60);
 }
 
 let running: Promise<number> | null = null;
@@ -42,13 +54,15 @@ export async function syncLocalReminders(): Promise<number> {
     const { LocalNotifications } = await import('@capacitor/local-notifications');
     const perm = await LocalNotifications.checkPermissions();
     if (perm.display !== 'granted') return 0;
-    const [{ data: reminders }, { data: clients }] = await Promise.all([
+    const now = new Date();
+    const [{ data: reminders }, { data: clients }, { data: checks }] = await Promise.all([
       supabase.from('reminders').select('*').eq('active', true),
       supabase.from('clients').select('id,name'),
+      supabase.from('post_checks').select('reminder_id,check_date').gte('check_date', isoDay(now)),
     ]);
     const name = (id: string | null) => (clients ?? []).find((c) => c.id === id)?.name ?? 'Geral';
-    const today = new Date().toISOString().slice(0, 10);
-    const slots = buildSchedule((reminders ?? []) as Reminder[], name, today);
+    const done = new Set((checks ?? []).map((c) => `${c.reminder_id}|${c.check_date}`));
+    const slots = buildSchedule((reminders ?? []) as Reminder[], name, now, done);
 
     const pending = await LocalNotifications.getPending();
     if (pending.notifications.length) await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
@@ -59,10 +73,8 @@ export async function syncLocalReminders(): Promise<number> {
           id: 1000 + i,
           title: s.lines.length > 1 ? `Hora de postar (${s.lines.length}) ✨` : 'Hora de postar ✨',
           body: s.lines.join('\n'),
-          // Capacitor: weekday 1 = domingo … 7 = sábado
-          schedule: { on: { weekday: s.weekday + 1, hour: s.hour, minute: s.minute }, allowWhileIdle: true },
+          schedule: { at: s.at, allowWhileIdle: true },
           extra: { url: '/' },
-          sound: undefined,
         })),
       });
     }
@@ -87,4 +99,28 @@ export async function initLocalRouting(navigate: (url: string) => void) {
     const url = (a.notification.extra as { url?: string } | undefined)?.url;
     navigate(url || '/');
   });
+}
+
+/** Avisa que todas as postagens do dia foram feitas (uma vez por dia). */
+export async function celebrateAllDone(count: number) {
+  const key = `oryon-alldone-${isoDay(new Date())}`;
+  try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { /* ignore */ }
+  const title = 'Tudo postado hoje! 🎉';
+  const body = `Você concluiu ${count} postage${count === 1 ? 'm' : 'ns'}. Mandou bem!`;
+  if (canUseLocal()) {
+    const { LocalNotifications } = await import('@capacitor/local-notifications');
+    const p = await LocalNotifications.checkPermissions();
+    if (p.display === 'granted')
+      await LocalNotifications.schedule({ notifications: [{ id: 998, title, body, schedule: { at: new Date(Date.now() + 1500) }, extra: { url: '/' } }] });
+    return;
+  }
+  if ('Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator) {
+    const reg = await navigator.serviceWorker.ready;
+    reg.showNotification(title, { body, icon: '/icons/icon-192.png', badge: '/icons/badge-96.png', tag: 'oryon-alldone' });
+  }
+}
+
+/** Desfaz o aviso do dia (ao desmarcar uma postagem). */
+export function resetAllDone() {
+  try { localStorage.removeItem(`oryon-alldone-${isoDay(new Date())}`); } catch { /* ignore */ }
 }

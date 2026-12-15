@@ -122,8 +122,11 @@ async function runScheduler(db: SupabaseClient) {
 
     // 1) Lembretes recorrentes
     const { data: reminders } = await db.from('reminders').select('*').eq('user_id', p.id).eq('active', true);
+    // Postagens já marcadas como feitas hoje não geram notificação
+    const { data: checks } = await db.from('post_checks').select('reminder_id').eq('user_id', p.id).eq('check_date', now.date);
+    const done = new Set((checks ?? []).map((c) => c.reminder_id));
     for (const r of reminders ?? []) {
-      if (!isDueNow(r as ReminderRule, now, WINDOW_MIN)) continue;
+      if (done.has(r.id) || !isDueNow(r as ReminderRule, now, WINDOW_MIN)) continue;
       const name = cname(r.client_id);
       stats.lembretes += await notifyOnce(db, {
         user_id: p.id, source: 'lembrete', ref_id: r.id, client_id: r.client_id,

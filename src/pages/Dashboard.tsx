@@ -1,16 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { addDays, format, parseISO, subMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { UserPlus, Video, BellPlus, HandCoins, ChevronRight, Check, Users, Wallet, Send, Clapperboard } from 'lucide-react';
+import { UserPlus, BellPlus, HandCoins, ChevronRight, Check, Users, Wallet, Send, Clapperboard, Camera, Sparkles } from 'lucide-react';
 import clsx from 'clsx';
 import { supabase, must } from '@/lib/supabase';
-import { useAsync } from '@/hooks/useAsync';
+import { useAsync, notifyDataChanged } from '@/hooks/useAsync';
 import { useAuth } from '@/hooks/useAuth';
 import { money, todayIso, iso, fmtDate, hhmm, fmtLong, cap, weekStart, weekDates } from '@/lib/format';
 import { occursOn } from '@/lib/schedule';
 import type { InstallmentRow, Payment, Recording, Reminder, Task } from '@/lib/types';
-import { Button, Card, CountUp, Empty, ErrorBox, Ring, Spinner, Stat } from '@/components/ui';
+import { Button, Card, CountUp, Empty, ErrorBox, Ring, Spinner, Stat, useToast } from '@/components/ui';
+import { CaptureModal } from '@/components/forms/FinanceForms';
+import { celebrateAllDone, resetAllDone } from '@/lib/localReminders';
 import { BarChart } from '@/components/Charts';
 import { POST_KINDS } from '@/components/forms/OpsForms';
 
@@ -47,15 +49,23 @@ async function load() {
     monthRecs: monthRecs as Pick<Recording, 'id' | 'status'>[], tasks: tasks as Pick<Task, 'id' | 'done'>[] };
 }
 
-/** Marca "já postei" de hoje — guardado neste aparelho. */
-function usePostedToday(today: string) {
-  const key = `oryon-posted-${today}`;
-  const [done, setDone] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; } });
-  const toggle = (id: string) => setDone((d) => {
-    const n = d.includes(id) ? d.filter((x) => x !== id) : [...d, id];
-    try { localStorage.setItem(key, JSON.stringify(n)); } catch { /* ignore */ }
-    return n;
-  });
+/** Marcações "já postei" de hoje — salvas na conta (Supabase). */
+function usePostChecks(today: string) {
+  const [done, setDone] = useState<string[]>([]);
+  useEffect(() => {
+    supabase.from('post_checks').select('reminder_id').eq('check_date', today)
+      .then(({ data }) => setDone((data ?? []).map((d) => d.reminder_id as string)));
+  }, [today]);
+  const toggle = async (id: string) => {
+    const on = done.includes(id);
+    setDone((d) => (on ? d.filter((x) => x !== id) : [...d, id]));
+    const { error } = on
+      ? await supabase.from('post_checks').delete().eq('reminder_id', id).eq('check_date', today)
+      : await supabase.from('post_checks').upsert({ reminder_id: id, check_date: today }, { onConflict: 'reminder_id,check_date' });
+    if (error) setDone((d) => (on ? [...d, id] : d.filter((x) => x !== id)));
+    else notifyDataChanged(); // reagenda as notificações (pula o que já foi postado)
+    return !error && !on;
+  };
   return [done, toggle] as const;
 }
 
@@ -63,7 +73,9 @@ export default function Dashboard() {
   const { profile } = useAuth();
   const nav = useNavigate();
   const { data, error, loading, reload } = useAsync(load, []);
-  const [done, toggle] = usePostedToday(todayIso());
+  const [done, toggle] = usePostChecks(todayIso());
+  const [capture, setCapture] = useState(false);
+  const toast = useToast();
   if (loading && !data) return <Spinner className="py-24" />;
   if (error) return <ErrorBox error={error} onRetry={reload} />;
   if (!data) return null;
@@ -98,17 +110,25 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* Ações rápidas */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {/* Ações rápidas — Captação avulsa em destaque */}
+      <button onClick={() => setCapture(true)}
+        className="noise lime-gradient relative flex w-full items-center gap-4 overflow-hidden rounded-[28px] p-4 text-left text-graphite shadow-glow ring-1 ring-lime/60 animate-rise sm:p-5">
+        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-graphite text-lime"><Camera className="h-7 w-7" strokeWidth={2.2} /></span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-1.5 font-display text-xl font-semibold">Captação avulsa <Sparkles className="h-4 w-4" /></span>
+          <span className="block text-sm text-graphite/70">Registrar horas, valor e já colocar na agenda</span>
+        </span>
+        <ChevronRight className="h-6 w-6 shrink-0" />
+      </button>
+      <div className="grid grid-cols-3 gap-2">
         {[
           { label: 'Novo cliente', icon: UserPlus, to: '/clientes?novo=1' },
-          { label: 'Nova gravação', icon: Video, to: '/agenda?novo=1' },
           { label: 'Novo lembrete', icon: BellPlus, to: '/lembretes?novo=1' },
           { label: 'Recebi pagamento', icon: HandCoins, to: '/financeiro?pagar=1' },
         ].map((s) => (
-          <Link key={s.label} to={s.to} className="glass flex items-center gap-2.5 rounded-full py-2 pl-2 pr-3 text-[13px] font-semibold text-white ring-1 ring-white/[0.07] transition active:scale-[0.98]">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-lime text-graphite"><s.icon className="h-4 w-4" strokeWidth={2.4} /></span>
-            <span className="leading-tight">{s.label}</span>
+          <Link key={s.label} to={s.to} className="press glass flex flex-col items-center gap-2 rounded-3xl px-2 py-3 text-center text-[12px] font-semibold leading-tight text-white ring-1 ring-white/[0.07]">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-lime text-graphite"><s.icon className="h-[18px] w-[18px]" strokeWidth={2.4} /></span>
+            {s.label}
           </Link>
         ))}
       </div>
@@ -158,7 +178,12 @@ export default function Dashboard() {
               {postsToday.map((r) => {
                 const k = kind(r.reminder_type); const ok = done.includes(r.id);
                 return (
-                  <button key={r.id} onClick={() => toggle(r.id)}
+                  <button key={r.id} onClick={async () => {
+                    const marked = await toggle(r.id);
+                    if (!marked) { resetAllDone(); return; }
+                    const left = postsToday.filter((x) => x.id !== r.id && !done.includes(x.id)).length;
+                    if (left === 0) { toast('Tudo postado hoje! 🎉 Mandou bem!'); celebrateAllDone(postsToday.length); }
+                  }}
                     className={clsx('flex w-full items-center gap-3 rounded-3xl p-3 text-left ring-1 transition active:scale-[0.99]',
                       ok ? 'bg-lime/10 ring-lime/30' : 'bg-white/[0.03] ring-white/[0.06]')}>
                     <span className="text-2xl">{k.emoji}</span>
@@ -208,6 +233,7 @@ export default function Dashboard() {
           )}
         </Card>
       </div>
+      <CaptureModal open={capture} onClose={() => { setCapture(false); reload(true); }} />
     </div>
   );
 }

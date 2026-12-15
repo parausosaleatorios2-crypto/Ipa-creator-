@@ -18,7 +18,7 @@ async function load(month: string) {
   const histFrom = iso(subMonths(parseISO(month), 5));
   const [inst, invoices, payments, hist, histPay] = await Promise.all([
     supabase.from('installments_status').select('*').or(`and(due_date.gte.${from},due_date.lt.${to}),status.eq.atrasado`).order('due_date').then(must),
-    supabase.from('invoices').select('*, contracts(package_name), clients(name)').gte('competence', from).lt('competence', to).then(must),
+    supabase.from('invoices').select('*, contracts(package_name), clients(name)').is('canceled_at', null).gte('competence', from).lt('competence', to).then(must),
     supabase.from('payments').select('*, clients(name)').gte('paid_at', from).lt('paid_at', to).order('paid_at', { ascending: false }).then(must),
     supabase.from('installments').select('due_date,amount').gte('due_date', histFrom).lt('due_date', to).then(must),
     supabase.from('payments').select('paid_at,amount').gte('paid_at', histFrom).lt('paid_at', to).then(must),

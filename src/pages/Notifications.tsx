@@ -20,6 +20,11 @@ const TASK_MATCH: Record<string, RegExp> = { publicar_stories: /stories/i, publi
 
 export async function completeNotification(n: Notification) {
   must(await supabase.from('notifications').update({ status: 'concluida', read_at: n.read_at ?? new Date().toISOString(), snoozed_until: null }).eq('id', n.id));
+  if (n.source === 'lembrete' && n.ref_id) {
+    const d = new Date();
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    await supabase.from('post_checks').upsert({ reminder_id: n.ref_id, check_date: day }, { onConflict: 'reminder_id,check_date' });
+  }
   if (n.source === 'lembrete' && n.ref_id && n.client_id) {
     const { data: r } = await supabase.from('reminders').select('reminder_type').eq('id', n.ref_id).maybeSingle();
     const re = r && TASK_MATCH[r.reminder_type];

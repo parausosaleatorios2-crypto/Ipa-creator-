@@ -1,5 +1,5 @@
 // Gera os ícones e telas de abertura (PWA e iOS) a partir de public/oryon-mark.svg
-// (planeta "O" com o Y vazado, órbita e estrela).
+// (monograma OY: lente com play + Y com corte limão).
 import sharp from 'sharp';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,16 +7,18 @@ import path from 'node:path';
 const base = fs.readFileSync('public/oryon-mark.svg', 'utf8');
 const inner = base.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
 
-/** Ícone quadrado (iOS e PWA aplicam a própria máscara de cantos). */
-const square = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${inner.replace('rx="23"', 'rx="0"')}</svg>`;
+// Partes do SVG: <defs>, fundos (retângulos rx="23") e a arte (monograma).
+const defs = inner.match(/<defs>[\s\S]*?<\/defs>/)[0];
+const body = inner.replace(defs, '').replace(/<rect x="1"[^>]*\/>/, ''); // sem o filete da borda
+const backs = (body.match(/<rect width="100" height="100"[^>]*\/>/g) ?? []).map((r) => r.replace('rx="23"', 'rx="0"')).join('');
+const art = body.replace(/<rect width="100" height="100"[^>]*\/>/g, '');
+
+/** Ícone quadrado, fundo até a borda (iOS e PWA aplicam a própria máscara de cantos). */
+const square = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${defs}${backs}${art}</svg>`;
 /** Ícone com cantos arredondados (favicon / "any"). */
 const rounded = () => base;
 /** Maskable: arte reduzida para a área segura do Android. */
-const maskable = () => {
-  const bg = inner.match(/<rect[^>]*\/>/)[0].replace('rx="23"', 'rx="0"');
-  const art = inner.replace(/<rect[^>]*\/>/, '');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${inner.match(/<defs>[\s\S]*?<\/defs>/)[0]}${bg}<g transform="translate(14 14) scale(.72)">${art.replace(/<defs>[\s\S]*?<\/defs>/, '')}</g></svg>`;
-};
+const maskable = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${defs}${backs}<g transform="translate(12 12) scale(.76)">${art}</g></svg>`;
 const splash = (w, h) => {
   const size = Math.min(w, h) * 0.26;
   const x = (w - size) / 2, y = (h - size) / 2 - size * 0.3;
@@ -50,7 +52,7 @@ for (const [w, h] of [[1290, 2796], [1179, 2556], [1284, 2778], [1170, 2532], [1
 const appIcon = 'ios/App/App/Assets.xcassets/AppIcon.appiconset';
 if (fs.existsSync(appIcon)) {
   fs.mkdirSync(appIcon, { recursive: true });
-  await sharp(Buffer.from(square()), { density: 300 }).resize(1024, 1024).flatten({ background: '#B8F23B' }).png().toFile(`${appIcon}/AppIcon-512@2x.png`);
+  await sharp(Buffer.from(square()), { density: 300 }).resize(1024, 1024).flatten({ background: '#121514' }).png().toFile(`${appIcon}/AppIcon-512@2x.png`);
   console.log('✓', `${appIcon}/AppIcon-512@2x.png`);
   const splashSet = 'ios/App/App/Assets.xcassets/Splash.imageset';
   for (const f of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png'])

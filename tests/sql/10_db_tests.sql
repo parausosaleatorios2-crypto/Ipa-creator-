@@ -197,3 +197,28 @@ do $$ begin
 end $$;
 
 \echo '== Todos os testes de banco passaram ✔'
+
+\echo '== Exclusão de cobrança e marcações de postagem'
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$
+declare v_client uuid := (select id from clients where name='Restaurante Sabor'); v_cap uuid; v_inv uuid; v_r uuid;
+begin
+  insert into captures(client_id, hours, hourly_rate, capture_date) values (v_client, 1, 150, '2027-02-10') returning id into v_cap;
+  select invoice_id into v_inv from captures where id = v_cap;
+  perform pg_temp.assert(delete_invoice(v_inv) = 'captacao', 'excluir cobrança de captação apaga a captação');
+  perform pg_temp.assert(not exists (select 1 from invoices where id = v_inv), 'cobrança da captação removida');
+  select id into v_inv from invoices where kind='mensal' and competence='2027-01-01' and client_id = (select id from clients where name='Clínica Bem-Estar');
+  begin
+    perform delete_invoice(v_inv);
+    raise exception 'FALHOU: excluiu cobrança com pagamento';
+  exception when others then
+    if sqlerrm like 'FALHOU%' then raise; end if;
+    perform pg_temp.assert(true, 'não exclui cobrança que já tem pagamento');
+  end;
+  insert into reminders(client_id, reminder_type, title) values (v_client, 'publicar_stories', 'x') returning id into v_r;
+  insert into post_checks(reminder_id, check_date) values (v_r, current_date);
+  perform pg_temp.assert((select count(*) from post_checks) = 1, 'marcação "já postei" salva na conta');
+end $$;
+reset role;
+\echo '== Testes extras passaram ✔'

@@ -147,7 +147,7 @@ export async function saveContract(clientId: string, f: ContractDraft, editing: 
     // Mudou a forma de cobrança: refaz parcelas do mês atual ainda sem pagamento
     if (editing.billing_frequency !== f.billing_frequency || editing.due_day !== f.due_day || editing.due_weekday !== f.due_weekday) {
       const month = todayIso().slice(0, 8) + '01';
-      const inv = must(await supabase.from('invoices').select('id').eq('contract_id', editing.id).gte('competence', month)) as { id: string }[];
+      const inv = must(await supabase.from('invoices').select('id').eq('contract_id', editing.id).is('canceled_at', null).gte('competence', month)) as { id: string }[];
       for (const i of inv) await supabase.rpc('resplit_invoice', { p_invoice: i.id, p_frequency: f.billing_frequency, p_due_day: f.due_day, p_due_weekday: f.due_weekday });
     }
   } else {

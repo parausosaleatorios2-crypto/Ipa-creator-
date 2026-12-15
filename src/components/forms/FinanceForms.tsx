@@ -4,9 +4,35 @@ import { supabase, must } from '@/lib/supabase';
 import { money, todayIso, fmtDate, PAYMENT_METHODS, INSTALLMENT_STATUS } from '@/lib/format';
 import { splitAmount } from '@/lib/finance';
 import type { InstallmentRow, Invoice, Package, PaymentMethod } from '@/lib/types';
-import { Badge, Button, Field, Input, Modal, MoneyInput, Select, Tabs, Textarea, useToast } from '@/components/ui';
+import { Badge, Button, Field, Input, Modal, MoneyInput, Select, Tabs, Textarea, useConfirm, useToast } from '@/components/ui';
 import { notifyDataChanged, useAsync } from '@/hooks/useAsync';
 import { fetchClientOptions } from '@/lib/data';
+
+/** Botão "Excluir cobrança" — para quando uma cobrança foi lançada por engano. */
+export function DeleteInvoiceButton({ invoiceId, onDone }: { invoiceId: string; onDone: () => void }) {
+  const toast = useToast();
+  const { confirm, dialog } = useConfirm();
+  const [busy, setBusy] = useState(false);
+  async function run() {
+    if (!(await confirm('Excluir esta cobrança e todas as parcelas dela? Se for de uma captação avulsa, a captação também é apagada.'))) return;
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.rpc('delete_invoice', { p_invoice: invoiceId });
+      if (error) throw error;
+      toast(data === 'captacao' ? 'Cobrança e captação excluídas' : 'Cobrança excluída');
+      notifyDataChanged(); onDone();
+    } catch (e) { toast((e as Error).message, 'error'); } finally { setBusy(false); }
+  }
+  return (
+    <>
+      <button type="button" onClick={run} disabled={busy}
+        className="press flex w-full items-center justify-center gap-2 rounded-2xl border border-red-500/30 bg-red-500/[0.06] px-4 py-3 text-sm font-semibold text-red-500 disabled:opacity-50">
+        <Trash2 className="h-4 w-4" /> {busy ? 'Excluindo…' : 'Excluir cobrança'}
+      </button>
+      {dialog}
+    </>
+  );
+}
 
 export function ClientSelect({ value, onChange, required, allowEmpty, includeInactive }:
   { value: string; onChange: (id: string) => void; required?: boolean; allowEmpty?: string; includeInactive?: boolean }) {
@@ -102,6 +128,12 @@ export function PaymentModal({ open, onClose, installment, clientId: initialClie
           <Tabs value={method} onChange={setMethod} items={(Object.keys(PAYMENT_METHODS) as PaymentMethod[]).map((k) => ({ value: k, label: PAYMENT_METHODS[k] }))} />
         </Field>
         <Field label="Observações" optional><Textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
+        {installment?.invoice_id && Number(installment.received) === 0 && (
+          <div className="border-t border-white/[0.07] pt-4">
+            <div className="mb-2 text-xs text-mist/60">Lançou essa cobrança por engano?</div>
+            <DeleteInvoiceButton invoiceId={installment.invoice_id} onDone={onClose} />
+          </div>
+        )}
       </div>
     </Modal>
   );
@@ -304,6 +336,11 @@ export function InvoiceEditor({ open, onClose, invoiceId }: { open: boolean; onC
           <div className={`rounded-xl px-3 py-2 text-sm ${Math.abs(diff) < 0.01 ? 'bg-lime/10 text-lime' : 'bg-amber-400/10 text-amber-300'}`}>
             Soma das parcelas: {money(sum)} {Math.abs(diff) >= 0.01 && `— diferença de ${money(diff)}`}
           </div>
+          {rows.every((r) => r.received === 0) && (
+            <div className="border-t border-white/[0.07] pt-4">
+              <DeleteInvoiceButton invoiceId={inv.id} onDone={onClose} />
+            </div>
+          )}
         </div>
       )}
     </Modal>
