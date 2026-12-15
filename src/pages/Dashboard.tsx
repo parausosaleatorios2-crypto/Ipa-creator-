@@ -1,31 +1,50 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { addDays } from 'date-fns';
-import { UserPlus, Video, BellPlus, HandCoins, ChevronRight, Check } from 'lucide-react';
+import { addDays, format, parseISO, subMonths } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { UserPlus, Video, BellPlus, HandCoins, ChevronRight, Check, Users, Wallet, Send, Clapperboard } from 'lucide-react';
 import clsx from 'clsx';
 import { supabase, must } from '@/lib/supabase';
 import { useAsync } from '@/hooks/useAsync';
 import { useAuth } from '@/hooks/useAuth';
-import { money, todayIso, iso, fmtDate, hhmm, fmtLong, cap } from '@/lib/format';
+import { money, todayIso, iso, fmtDate, hhmm, fmtLong, cap, weekStart, weekDates } from '@/lib/format';
 import { occursOn } from '@/lib/schedule';
-import type { InstallmentRow, Payment, Recording, Reminder } from '@/lib/types';
-import { Button, Card, Empty, ErrorBox, Spinner } from '@/components/ui';
+import type { InstallmentRow, Payment, Recording, Reminder, Task } from '@/lib/types';
+import { Button, Card, CountUp, Empty, ErrorBox, Ring, Spinner, Stat } from '@/components/ui';
+import { BarChart } from '@/components/Charts';
 import { POST_KINDS } from '@/components/forms/OpsForms';
 
 async function load() {
   const today = todayIso();
   const monthStart = today.slice(0, 8) + '01';
   const nextMonth = iso(new Date(+today.slice(0, 4), +today.slice(5, 7), 1));
-  const [clients, recs, reminders, inst, payments] = await Promise.all([
-    supabase.from('clients').select('id,name').then(must),
+  const histFrom = iso(subMonths(parseISO(monthStart), 5));
+  const ws = weekStart();
+  const [clients, recs, reminders, inst, payments, hist, histPay, monthRecs, tasks] = await Promise.all([
+    supabase.from('clients').select('id,name,status').then(must),
     supabase.from('recordings').select('*').gte('recording_date', today).lte('recording_date', iso(addDays(new Date(), 7)))
       .in('status', ['agendada', 'confirmada']).order('recording_date').order('start_time').limit(5).then(must),
     supabase.from('reminders').select('*').eq('active', true).order('remind_time').then(must),
     supabase.from('installments_status').select('*').or(`and(due_date.gte.${monthStart},due_date.lt.${nextMonth}),status.eq.atrasado`).then(must),
     supabase.from('payments').select('amount,paid_at').gte('paid_at', monthStart).lt('paid_at', nextMonth).then(must),
+    supabase.from('installments').select('due_date,amount').gte('due_date', histFrom).lt('due_date', nextMonth).then(must),
+    supabase.from('payments').select('paid_at,amount').gte('paid_at', histFrom).lt('paid_at', nextMonth).then(must),
+    supabase.from('recordings').select('id,status').gte('recording_date', monthStart).lt('recording_date', nextMonth).then(must),
+    supabase.from('tasks').select('id,done').eq('week_start', ws).then(must),
   ]);
-  return { clients: clients as { id: string; name: string }[], recs: recs as Recording[], reminders: reminders as Reminder[],
-    inst: inst as InstallmentRow[], payments: payments as Pick<Payment, 'amount' | 'paid_at'>[], today };
+  const months = Array.from({ length: 6 }, (_, k) => iso(subMonths(parseISO(monthStart), 5 - k)).slice(0, 7));
+  const chart = months.map((m) => ({
+    label: format(parseISO(m + '-01'), 'MMM', { locale: ptBR }),
+    a: (hist as { due_date: string; amount: number }[]).filter((h) => h.due_date.startsWith(m)).reduce((s, h) => s + Number(h.amount), 0),
+    b: (histPay as { paid_at: string; amount: number }[]).filter((h) => h.paid_at.startsWith(m)).reduce((s, h) => s + Number(h.amount), 0),
+  }));
+  // postagens previstas na semana (pelos lembretes)
+  const days = weekDates(ws);
+  const weekPosts = (reminders as Reminder[]).filter((r) => ['publicar_stories', 'publicar_reels', 'publicar_posts'].includes(r.reminder_type))
+    .reduce((s, r) => s + days.filter((d) => occursOn(r, d, parseISO(d).getDay())).length, 0);
+  return { clients: clients as { id: string; name: string; status: string }[], recs: recs as Recording[], reminders: reminders as Reminder[],
+    inst: inst as InstallmentRow[], payments: payments as Pick<Payment, 'amount' | 'paid_at'>[], today, chart, weekPosts,
+    monthRecs: monthRecs as Pick<Recording, 'id' | 'status'>[], tasks: tasks as Pick<Task, 'id' | 'done'>[] };
 }
 
 /** Marca "já postei" de hoje — guardado neste aparelho. */
@@ -56,6 +75,9 @@ export default function Dashboard() {
   const received = data.payments.reduce((s, p) => s + Number(p.amount), 0);
   const toReceive = data.inst.filter((i) => i.status !== 'pago' && i.status !== 'atrasado').reduce((s, i) => s + Number(i.balance), 0);
   const late = data.inst.filter((i) => i.status === 'atrasado').reduce((s, i) => s + Number(i.balance), 0);
+  const activeClients = data.clients.filter((c) => c.status === 'ativo').length;
+  const billed = data.chart.at(-1)?.a ?? 0;
+  const weekDone = data.tasks.filter((t) => t.done).length;
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
   const kind = (t: string) => POST_KINDS.find((k) => k.type === t)!;
@@ -89,6 +111,40 @@ export default function Dashboard() {
             <span className="leading-tight">{s.label}</span>
           </Link>
         ))}
+      </div>
+
+      {/* Painel */}
+      <div className="flex items-end justify-between pt-1">
+        <h2 className="font-display text-[22px] font-semibold text-white">Painel</h2>
+        <Link to="/relatorios" className="text-xs font-semibold text-lime">Relatórios</Link>
+      </div>
+      <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Faturamento do mês" accent icon={<Wallet className="h-4 w-4" />} onClick={() => nav('/financeiro')}
+          value={<CountUp value={billed} format={(n) => money(n)} />} hint={`Recebido ${money(received)}`} />
+        <Stat label="Clientes ativos" icon={<Users className="h-4 w-4" />} onClick={() => nav('/clientes')}
+          value={<CountUp value={activeClients} />} hint="toque para ver" />
+        <Stat label="Postagens na semana" icon={<Send className="h-4 w-4" />} onClick={() => nav('/lembretes')}
+          value={<CountUp value={data.weekPosts} />} hint="pelos lembretes" />
+        <Stat label="Gravações no mês" icon={<Clapperboard className="h-4 w-4" />} onClick={() => nav('/agenda')}
+          value={<CountUp value={data.monthRecs.length} />} hint={`${data.monthRecs.filter((r) => r.status === 'realizada').length} realizadas`} />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card title="Faturamento · 6 meses" className="lg:col-span-2">
+          <BarChart data={data.chart} height={150} />
+          <div className="mt-3 flex gap-4 text-xs text-mist/55">
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-white/25" />Previsto</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-lime" />Recebido</span>
+          </div>
+        </Card>
+        <Card title="Rotina da semana" action={<Link to="/rotina" className="text-xs font-semibold text-lime">Abrir</Link>}>
+          <div className="flex items-center gap-4">
+            <Ring value={weekDone} max={data.tasks.length} size={92} />
+            <div>
+              <div className="font-display text-2xl font-semibold text-white"><CountUp value={weekDone} /> <span className="text-base font-normal text-mist/55">de {data.tasks.length}</span></div>
+              <div className="text-sm text-mist/55">tarefas feitas</div>
+            </div>
+          </div>
+        </Card>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">

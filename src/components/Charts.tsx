@@ -9,8 +9,8 @@ export function BarChart({ data, height = 180 }: { data: { label: string; a: num
         {data.map((d, i) => (
           <div key={i} className="group relative flex h-full flex-1 flex-col justify-end">
             <div className="flex h-full items-end justify-center gap-[3px]">
-              <div className="w-full max-w-[18px] rounded-t-md bg-white/15 transition group-hover:bg-white/25" style={{ height: `${(d.a / max) * 100}%` }} />
-              {d.b !== undefined && <div className="w-full max-w-[18px] rounded-t-md bg-lime transition group-hover:bg-lime-300" style={{ height: `${(d.b / max) * 100}%` }} />}
+              <div className="animate-grow w-full max-w-[18px] rounded-t-md bg-white/15 transition group-hover:bg-white/25" style={{ height: `${(d.a / max) * 100}%`, animationDelay: `${i * 60}ms` }} />
+              {d.b !== undefined && <div className="animate-grow w-full max-w-[18px] rounded-t-md bg-lime transition group-hover:bg-lime-300" style={{ height: `${(d.b / max) * 100}%`, animationDelay: `${i * 60 + 120}ms` }} />}
             </div>
             <div className="pointer-events-none absolute -top-2 left-1/2 z-10 hidden -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-graphite-950 px-2 py-1 text-[11px] text-white ring-1 ring-white/10 group-hover:block">
               Previsto {money(d.a)}{d.b !== undefined && <><br />Recebido {money(d.b)}</>}

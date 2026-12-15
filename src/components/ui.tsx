@@ -12,9 +12,9 @@ export function Button({ variant = 'primary', size = 'md', loading, className, c
       {...p}
       disabled={p.disabled || loading}
       className={clsx(
-        'inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold tracking-[-0.01em] transition duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50',
+        'inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold tracking-[-0.01em] disabled:cursor-not-allowed disabled:opacity-50',
         size === 'sm' && 'h-8 px-3.5 text-xs', size === 'md' && 'h-11 px-5 text-sm', size === 'lg' && 'h-12 px-6 text-[15px]',
-        variant === 'primary' && 'bg-lime text-graphite shadow-glow hover:-translate-y-px hover:bg-[#C6F75A]',
+        variant === 'primary' && 'btn-sheen bg-lime text-graphite shadow-glow hover:bg-[#C6F75A]',
         variant === 'secondary' && 'bg-white/[0.06] text-white ring-1 ring-white/10 backdrop-blur hover:bg-white/[0.1]',
         variant === 'ghost' && 'text-mist/80 hover:bg-white/5 hover:text-white',
         variant === 'danger' && 'bg-red-500/15 text-red-300 ring-1 ring-red-500/30 hover:bg-red-500/25',
@@ -39,7 +39,7 @@ export function IconButton({ className, label, children, ...p }: ButtonHTMLAttri
 /* ---------------- Cartões ---------------- */
 export function Card({ className, children, title, action, pad = true }: { className?: string; children: ReactNode; title?: ReactNode; action?: ReactNode; pad?: boolean }) {
   return (
-    <section className={clsx('glass relative rounded-3xl shadow-card ring-1 ring-white/[0.07]', pad && 'p-4 sm:p-6', className)}>
+    <section className={clsx('glass relative animate-rise rounded-3xl shadow-card ring-1 ring-white/[0.07]', pad && 'p-4 sm:p-6', className)}>
       {(title || action) && (
         <header className={clsx('mb-3 flex items-center justify-between gap-2', !pad && 'px-4 pt-4 sm:px-5')}>
           <h3 className="font-display text-[17px] font-semibold text-white">{title}</h3>
@@ -115,8 +115,8 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
 export function Checkbox({ checked, onChange, className }: { checked: boolean; onChange: (v: boolean) => void; className?: string }) {
   return (
     <button type="button" role="checkbox" aria-checked={checked} onClick={() => onChange(!checked)}
-      className={clsx('grid h-6 w-6 shrink-0 place-items-center rounded-lg ring-1 transition', checked ? 'bg-lime ring-lime' : 'ring-white/25 hover:ring-lime/60', className)}>
-      {checked && <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="#202321" strokeWidth="3"><path d="m5 12 5 5 9-10" /></svg>}
+      className={clsx('grid h-6 w-6 shrink-0 place-items-center rounded-lg ring-1 transition', checked ? 'animate-pulse-ring bg-lime ring-lime' : 'ring-white/25 hover:ring-lime/60', className)}>
+      {checked && <svg viewBox="0 0 24 24" className="animate-check h-4 w-4" fill="none" stroke="#202321" strokeWidth="3"><path d="m5 12 5 5 9-10" /></svg>}
     </button>
   );
 }
@@ -127,7 +127,7 @@ export function DayPicker({ value, onChange, labels = ['D', 'S', 'T', 'Q', 'Q', 
         const on = value.includes(i);
         return (
           <button key={i} type="button" onClick={() => onChange(on ? value.filter((x) => x !== i) : [...value, i].sort())}
-            className={clsx('h-9 w-9 rounded-full text-sm font-semibold transition', on ? 'bg-lime text-graphite' : 'bg-white/5 text-mist/60 ring-1 ring-white/10')}>
+            className={clsx('h-9 w-9 rounded-full text-sm font-semibold', on ? 'animate-check bg-lime text-graphite shadow-glow' : 'bg-white/5 text-mist/60 ring-1 ring-white/10')}>
             {l}
           </button>
         );
@@ -156,13 +156,15 @@ export function Progress({ value, max, className }: { value: number; max: number
   );
 }
 export function Ring({ value, max, size = 64 }: { value: number; max: number; size?: number }) {
-  const pct = max > 0 ? Math.min(1, value / max) : 0; const r = 26; const c = 2 * Math.PI * r;
+  const target = max > 0 ? Math.min(1, value / max) : 0; const r = 26; const c = 2 * Math.PI * r;
+  const [pct, setPct] = useState(0);
+  useEffect(() => { const t = setTimeout(() => setPct(target), 80); return () => clearTimeout(t); }, [target]);
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} className="text-white">
       <circle cx="32" cy="32" r={r} stroke="currentColor" strokeOpacity=".12" strokeWidth="7" fill="none" />
       <circle cx="32" cy="32" r={r} stroke="#B8F23B" strokeWidth="7" fill="none" strokeLinecap="round"
-        strokeDasharray={c} strokeDashoffset={c * (1 - pct)} transform="rotate(-90 32 32)" />
-      <text x="32" y="37" textAnchor="middle" fontSize="14" fontWeight="700" fill="currentColor">{Math.round(pct * 100)}%</text>
+        strokeDasharray={c} strokeDashoffset={c * (1 - pct)} transform="rotate(-90 32 32)" style={{ transition: 'stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1)' }} />
+      <text x="32" y="37" textAnchor="middle" fontSize="14" fontWeight="700" fill="currentColor">{Math.round(target * 100)}%</text>
     </svg>
   );
 }
@@ -260,7 +262,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="pointer-events-none fixed inset-x-0 top-[max(12px,env(safe-area-inset-top))] z-[60] flex flex-col items-center gap-2 px-4">
         {items.map((t) => (
-          <div key={t.id} className={clsx('pointer-events-auto max-w-md rounded-2xl px-4 py-3 text-sm font-medium shadow-xl animate-sheet',
+          <div key={t.id} className={clsx('pointer-events-auto max-w-md rounded-full px-5 py-3 text-sm font-semibold shadow-xl animate-toast',
             t.tone === 'ok' ? 'bg-lime text-graphite' : 'bg-red-500 text-[#fff]')}>{t.text}</div>
         ))}
       </div>
@@ -281,4 +283,22 @@ export function useConfirm() {
     </Modal>
   );
   return { confirm, dialog };
+}
+
+/* ---------------- Número que sobe contando ---------------- */
+export function CountUp({ value, format = (n: number) => String(Math.round(n)), duration = 900 }: { value: number; format?: (n: number) => string; duration?: number }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setN(value); return; }
+    let raf = 0; const start = performance.now(); const from = 0;
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setN(from + (value - from) * eased);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, duration]);
+  return <>{format(n)}</>;
 }

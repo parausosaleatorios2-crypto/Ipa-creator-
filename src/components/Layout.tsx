@@ -78,7 +78,7 @@ export default function Layout() {
           {NAV.map((i) => (
             <NavLink key={i.to} to={i.to} end={i.end}
               className={({ isActive }) => clsx('group flex items-center gap-3 rounded-full px-3.5 py-2.5 text-[14px] font-semibold transition duration-200',
-                isActive ? 'bg-lime text-graphite shadow-glow' : 'text-mist/65 hover:bg-white/[0.06] hover:text-white')}>
+                isActive ? 'nav-active bg-lime text-graphite shadow-glow' : 'text-mist/65 hover:bg-white/[0.06] hover:text-white')}>
               <i.icon className="h-[18px] w-[18px]" strokeWidth={2.2} />{i.label}
             </NavLink>
           ))}
@@ -118,7 +118,7 @@ export default function Layout() {
           {NAV.filter((n) => MOBILE_MAIN.includes(n.to)).map((i) => (
             <NavLink key={i.to} to={i.to} end={i.end}
               className={({ isActive }) => clsx('flex flex-col items-center gap-0.5 rounded-full py-2 text-[10px] font-semibold transition duration-200',
-                isActive ? 'bg-lime text-graphite shadow-glow' : 'text-mist/55')}>
+                isActive ? 'nav-active bg-lime text-graphite shadow-glow' : 'text-mist/55')}>
               <i.icon className="h-[20px] w-[20px]" strokeWidth={2.2} />{i.label}
             </NavLink>
           ))}

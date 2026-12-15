@@ -70,3 +70,48 @@ input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
 .stagger > *:nth-child(6) { animation-delay: .2s } .stagger > *:nth-child(7) { animation-delay: .24s } .stagger > *:nth-child(8) { animation-delay: .28s }
 @keyframes rise { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
 @media (prefers-reduced-motion: reduce) { .stagger > *, .animate-sheet { animation: none !important; } }
+
+/* ---------- Microanimações ---------- */
+:root { --spring: cubic-bezier(.34, 1.56, .64, 1); --smooth: cubic-bezier(.2, .8, .2, 1); }
+
+/* Tudo que é tocável "afunda" e volta com mola */
+button:not(:disabled), [role="button"], a.press {
+  transition: transform .35s var(--spring), background-color .2s ease, box-shadow .25s ease, color .2s ease, opacity .2s ease;
+  -webkit-user-select: none; user-select: none;
+}
+button:not(:disabled):active, [role="button"]:active, a.press:active {
+  transform: scale(.94); transition-duration: .08s;
+}
+
+/* Janelas surgem com um pop suave */
+@keyframes pop-up { 0% { opacity: 0; transform: translateY(28px) scale(.96) } 60% { opacity: 1; transform: translateY(-4px) scale(1.01) } 100% { transform: none } }
+.animate-sheet { animation: pop-up .45s var(--smooth) both !important; }
+@keyframes toast-in { 0% { opacity: 0; transform: translateY(-16px) scale(.9) } 60% { opacity: 1; transform: translateY(3px) scale(1.02) } 100% { transform: none } }
+.animate-toast { animation: toast-in .45s var(--spring) both; }
+
+/* Check com pulinho */
+@keyframes check-pop { 0% { transform: scale(0) rotate(-20deg) } 60% { transform: scale(1.25) rotate(4deg) } 100% { transform: scale(1) } }
+.animate-check { animation: check-pop .35s var(--spring) both; }
+@keyframes ring-pulse { 0% { box-shadow: 0 0 0 0 rgba(184,242,59,.55) } 100% { box-shadow: 0 0 0 10px rgba(184,242,59,0) } }
+.animate-pulse-ring { animation: ring-pulse .6s ease-out; }
+
+/* Ícone do menu ativo dá um quiquezinho */
+@keyframes nav-bounce { 0% { transform: translateY(0) scale(1) } 35% { transform: translateY(-3px) scale(1.12) } 70% { transform: translateY(1px) scale(.97) } 100% { transform: none } }
+.nav-active svg { animation: nav-bounce .5s var(--spring); }
+
+/* Barras do gráfico crescendo */
+@keyframes grow-y { from { transform: scaleY(0) } to { transform: scaleY(1) } }
+.animate-grow { transform-origin: bottom; animation: grow-y .8s var(--smooth) both; }
+
+/* Cards entram subindo */
+.animate-rise { animation: rise .5s var(--smooth) both; }
+
+/* Brilho que passa nos botões principais */
+@keyframes sheen { from { transform: translateX(-120%) skewX(-20deg) } to { transform: translateX(220%) skewX(-20deg) } }
+.btn-sheen { position: relative; overflow: hidden; }
+.btn-sheen::after { content: ''; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transform: translateX(-120%) skewX(-20deg); }
+.btn-sheen:hover::after { animation: sheen .8s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
