@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { format } from 'date-fns';
 import { ArrowLeft, Pencil, Archive, ArchiveRestore, Trash2, AtSign as Instagram, Phone, MapPin, Plus, MessageCircle, Repeat } from 'lucide-react';
 import { supabase, must } from '@/lib/supabase';
+import { SwipeToDelete } from '@/components/Swipe';
 import { useAsync, notifyDataChanged } from '@/hooks/useAsync';
 import { money, fmtDate, hhmm, todayIso, instagramUrl, RECORDING_STATUS, REMINDER_TYPES, PAYMENT_METHODS, WEEKDAYS_SHORT, WEEKDAYS_LONG } from '@/lib/format';
 import type { Activity, Client, Content, Contract, Delivery, InstallmentRow, Payment, PriceHistory, Recording, Reminder } from '@/lib/types';
@@ -163,17 +164,19 @@ export default function ClientDetail() {
             {data.payments.length === 0 ? <Empty title="Nenhum pagamento" /> : (
               <div className="divide-y divide-white/[0.06]">
                 {data.payments.map((p) => (
-                  <div key={p.id} className="flex items-center justify-between py-2.5 text-sm">
-                    <div><div className="text-white">{money(p.amount)} <span className="text-mist/50">· {PAYMENT_METHODS[p.method]}</span></div>{p.notes && <div className="text-xs text-mist/50">{p.notes}</div>}</div>
-                    <div className="flex items-center gap-2"><span className="text-xs text-mist/50">{fmtDate(p.paid_at)}</span>
-                      <button className="text-mist/35 hover:text-red-300" title="Estornar" onClick={async () => {
-                        if (!(await confirm(`Estornar o pagamento de ${money(p.amount)}?`))) return;
-                        must(await supabase.from('payments').delete().eq('id', p.id)); toast('Pagamento estornado'); reload(true);
-                      }}><Trash2 className="h-3.5 w-3.5" /></button></div>
-                  </div>
+                  <SwipeToDelete key={p.id} onDelete={async () => {
+                    if (!(await confirm(`Excluir o pagamento de ${money(p.amount)}? A cobrança volta a ficar em aberto.`))) return;
+                    must(await supabase.from('payments').delete().eq('id', p.id)); toast('Pagamento excluído'); notifyDataChanged(); reload(true);
+                  }}>
+                    <div className="flex items-center justify-between py-2.5 text-sm">
+                      <div><div className="text-white">{money(p.amount)} <span className="text-mist/50">· {PAYMENT_METHODS[p.method]}</span></div>{p.notes && <div className="text-xs text-mist/50">{p.notes}</div>}</div>
+                      <span className="text-xs text-mist/50">{fmtDate(p.paid_at)}</span>
+                    </div>
+                  </SwipeToDelete>
                 ))}
               </div>
             )}
+            {data.payments.length > 0 && <div className="mt-2 text-xs text-mist/45">Arraste um pagamento para o lado para excluir.</div>}
           </Card>
           <Card title="Histórico de cobranças" className="lg:col-span-2">
             {paid.length === 0 ? <Empty title="Sem histórico" /> : <div className="divide-y divide-white/[0.06]">{paid.map((i) => <InstallmentLine key={i.id} i={i} onEdit={() => open('invoice', i.invoice_id)} />)}</div>}

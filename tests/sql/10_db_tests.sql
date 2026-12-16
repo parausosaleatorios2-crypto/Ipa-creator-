@@ -220,5 +220,14 @@ begin
   insert into post_checks(reminder_id, check_date) values (v_r, current_date);
   perform pg_temp.assert((select count(*) from post_checks) = 1, 'marcação "já postei" salva na conta');
 end $$;
+do $$
+declare v_i uuid; v_p uuid;
+begin
+  select id into v_i from installments_status where status <> 'pago' and balance > 0 limit 1;
+  insert into payments(installment_id, client_id, amount, method) select id, client_id, balance, 'pix' from installments_status where id = v_i returning id into v_p;
+  perform pg_temp.assert((select status from installments_status where id = v_i) = 'pago', 'pagamento marca a parcela como paga');
+  delete from payments where id = v_p;
+  perform pg_temp.assert((select status from installments_status where id = v_i) <> 'pago', 'excluir pagamento reabre a cobrança');
+end $$;
 reset role;
 \echo '== Testes extras passaram ✔'

@@ -38,7 +38,7 @@ export function Logo({ className, compact = false, sub = true }: { className?: s
       {!compact && (
         <div className="leading-none">
           <div className="font-display text-[19px] font-bold tracking-[0.16em] text-white">ORYON</div>
-          {sub && <div className="mt-0.5 font-serif text-[15px] italic leading-none text-lime">studio</div>}
+          {sub && <div className="mt-1 text-[10px] font-semibold uppercase leading-none tracking-[0.32em] text-lime">studio</div>}
         </div>
       )}
     </div>

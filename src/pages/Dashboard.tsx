@@ -102,7 +102,7 @@ export default function Dashboard() {
         <div className="relative">
           <div className="text-[12px] font-semibold uppercase tracking-[0.2em] text-lime/80">{cap(fmtLong(data.today))}</div>
           <h1 className="mt-2 font-display text-[34px] font-semibold leading-[1.02] text-white sm:text-[46px]">
-            {greet},<br /><span className="font-serif text-[40px] font-normal italic text-gradient animate-shimmer sm:text-[54px]">{profile?.full_name?.split(' ')[0] ?? 'criador'}</span>
+            {greet},<br /><span className="font-display text-[40px] font-bold tracking-tight text-gradient animate-shimmer sm:text-[54px]">{profile?.full_name?.split(' ')[0] ?? 'criador'}</span>
           </h1>
           <p className="mt-3 text-[15px] text-mist/70">
             {postsToday.length === 0 ? 'Nenhuma postagem marcada para hoje.' : pending === 0 ? 'Todas as postagens de hoje feitas! 🎉' : pending === 1 ? 'Falta 1 postagem hoje.' : `Faltam ${pending} postagens hoje.`}

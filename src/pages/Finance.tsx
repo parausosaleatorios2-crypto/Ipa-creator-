@@ -4,8 +4,9 @@ import { addMonths, format, parseISO, subMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight, HandCoins, Camera, FilePlus2, RefreshCw, CheckCheck } from 'lucide-react';
 import { supabase, must } from '@/lib/supabase';
+import { SwipeToDelete } from '@/components/Swipe';
 import { useAsync, notifyDataChanged } from '@/hooks/useAsync';
-import { money, todayIso, iso, cap } from '@/lib/format';
+import { money, todayIso, iso, cap, fmtDate, PAYMENT_METHODS } from '@/lib/format';
 import { summarize } from '@/lib/finance';
 import type { InstallmentRow, InstallmentStatus, Invoice, Payment } from '@/lib/types';
 import { Button, Card, Empty, IconButton, PageHeader, Select, Spinner, Tabs, useToast, useConfirm } from '@/components/ui';
@@ -56,6 +57,16 @@ export default function Finance() {
     try { must(await supabase.rpc('pay_installment_full', { p_installment: i.id, p_method: 'pix' })); toast('Pagamento registrado ✓'); notifyDataChanged(); reload(true); }
     catch (e) { toast((e as Error).message, 'error'); }
   }
+  async function removePayment(p: Payment & { clients: { name: string } | null }) {
+    if (!(await confirm(`Excluir o pagamento de ${money(p.amount)} (${p.clients?.name ?? 'cliente'})? A cobrança volta a ficar em aberto.`))) return;
+    try { must(await supabase.from('payments').delete().eq('id', p.id)); toast('Pagamento excluído'); notifyDataChanged(); reload(true); }
+    catch (e) { toast((e as Error).message, 'error'); }
+  }
+  async function undoInstallment(i: InstallmentRow) {
+    if (!(await confirm(`Desfazer o pagamento de ${i.client_name} — ${i.label ?? ''} (${money(Number(i.received))})? A cobrança volta a ficar em aberto.`))) return;
+    try { must(await supabase.from('payments').delete().eq('installment_id', i.id)); toast('Pagamento desfeito'); notifyDataChanged(); reload(true); }
+    catch (e) { toast((e as Error).message, 'error'); }
+  }
   async function generate() {
     try {
       const n = must(await supabase.rpc('generate_invoices', { p_month: month })) as number;
@@ -101,12 +112,36 @@ export default function Finance() {
                 text={data.inst.length ? undefined : 'As cobranças aparecem aqui sozinhas quando o cliente tem um pacote.'} />
             ) : (
               <div className="divide-y divide-white/[0.06]">
-                {shown.map((i) => (
-                  <div key={i.id} role="button" tabIndex={0} className="cursor-pointer" onClick={() => setModal({ kind: i.status === 'pago' ? 'invoice' : 'pay', inst: i, invoiceId: i.invoice_id })}>
-                    <InstallmentLine i={i} action={i.status !== 'pago' && (
-                      <Button size="sm" onClick={(e) => { e.stopPropagation(); quickPay(i); }}><CheckCheck className="h-3.5 w-3.5" /> Recebi</Button>
-                    )} />
-                  </div>
+                {shown.map((i) => {
+                  const row = (
+                    <div role="button" tabIndex={0} className="cursor-pointer" onClick={() => setModal({ kind: i.status === 'pago' ? 'invoice' : 'pay', inst: i, invoiceId: i.invoice_id })}>
+                      <InstallmentLine i={i} action={i.status !== 'pago' && (
+                        <Button size="sm" onClick={(e) => { e.stopPropagation(); quickPay(i); }}><CheckCheck className="h-3.5 w-3.5" /> Recebi</Button>
+                      )} />
+                    </div>
+                  );
+                  return Number(i.received) > 0
+                    ? <SwipeToDelete key={i.id} label="Desfazer" onDelete={() => undoInstallment(i)}>{row}</SwipeToDelete>
+                    : <div key={i.id}>{row}</div>;
+                })}
+              </div>
+            )}
+          </Card>
+
+          <Card title="Pagamentos recebidos">
+            {data.payments.length > 0 && <div className="-mt-1 mb-2 text-xs text-mist/50">Confirmou errado? Arraste para o lado para excluir.</div>}
+            {data.payments.length === 0 ? <Empty title="Nenhum pagamento neste mês" /> : (
+              <div className="-mx-1 divide-y divide-white/[0.06]">
+                {data.payments.map((p) => (
+                  <SwipeToDelete key={p.id} onDelete={() => removePayment(p)}>
+                    <div className="flex items-center justify-between gap-3 px-1 py-3 text-sm">
+                      <div className="min-w-0">
+                        <div className="truncate font-medium text-white">{p.clients?.name ?? 'Cliente'}</div>
+                        <div className="text-xs text-mist/55">{fmtDate(p.paid_at)} · {PAYMENT_METHODS[p.method]}</div>
+                      </div>
+                      <div className="shrink-0 font-display text-base font-semibold tabular-nums text-lime">{money(p.amount)}</div>
+                    </div>
+                  </SwipeToDelete>
                 ))}
               </div>
             )}
