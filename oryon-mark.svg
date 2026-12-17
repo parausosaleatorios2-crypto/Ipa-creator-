@@ -1,14 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#23272A"/><stop offset=".55" stop-color="#121514"/><stop offset="1" stop-color="#070808"/></linearGradient>
-    <linearGradient id="lm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4FF8A"/><stop offset=".5" stop-color="#B8F23B"/><stop offset="1" stop-color="#8FD415"/></linearGradient>
-    <radialGradient id="gl" cx=".72" cy=".7" r=".5"><stop offset="0" stop-color="#B8F23B" stop-opacity=".22"/><stop offset="1" stop-color="#B8F23B" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22262A"/><stop offset=".55" stop-color="#121514"/><stop offset="1" stop-color="#070808"/></linearGradient>
+    <linearGradient id="lm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6FF94"/><stop offset=".5" stop-color="#B8F23B"/><stop offset="1" stop-color="#86C90F"/></linearGradient>
+    <radialGradient id="gl" cx=".5" cy=".55" r=".55"><stop offset="0" stop-color="#B8F23B" stop-opacity=".16"/><stop offset="1" stop-color="#B8F23B" stop-opacity="0"/></radialGradient>
+    <mask id="inside"><rect width="100" height="100" fill="#000"/><circle cx="50" cy="50" r="25.5" fill="#fff"/></mask>
+    <mask id="outside"><rect width="100" height="100" fill="#fff"/><circle cx="50" cy="50" r="24.5" fill="#000"/></mask>
   </defs>
   <rect width="100" height="100" rx="23" fill="url(#bg)"/>
   <rect width="100" height="100" rx="23" fill="url(#gl)"/>
-  <rect x="1" y="1" width="98" height="98" rx="22" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="1.2"/>
-  <rect x="13" y="29" width="37" height="42" rx="18.5" fill="none" stroke="#fff" stroke-width="8"/>
-  <path d="M27.5 42.5 L27.5 57.5 L39.5 50 Z" fill="url(#lm)" stroke="url(#lm)" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M57 31 L68.5 50" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/>
-  <path d="M85 31 L64 71" stroke="url(#lm)" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <g transform="rotate(-24 50 50)">
+    <!-- metade de trás da órbita (escondida atrás do círculo) -->
+    <path d="M12 50 A38 12.5 0 0 1 88 50" fill="none" stroke="url(#lm)" stroke-width="4.2" stroke-linecap="round" mask="url(#outside)" opacity=".9"/>
+  </g>
+  <circle cx="50" cy="50" r="20.5" fill="none" stroke="#fff" stroke-width="7.5"/>
+  <path d="M45 40.5 L45 59.5 L60 50 Z" fill="url(#lm)" stroke="url(#lm)" stroke-width="3.4" stroke-linejoin="round"/>
+  <g transform="rotate(-24 50 50)">
+    <!-- metade da frente, com respiro escuro sobre o círculo -->
+    <path d="M88 50 A38 12.5 0 0 1 12 50" fill="none" stroke="#151817" stroke-width="9.5" stroke-linecap="round" mask="url(#inside)"/>
+    <path d="M88 50 A38 12.5 0 0 1 12 50" fill="none" stroke="url(#lm)" stroke-width="4.2" stroke-linecap="round"/>
+  </g>
+  <circle cx="84" cy="23" r="2.4" fill="#E6FF94"/>
 </svg>
