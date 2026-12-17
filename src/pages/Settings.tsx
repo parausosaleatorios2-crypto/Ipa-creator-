@@ -1,18 +1,33 @@
+import { LANGS, getLang } from '@/lib/i18n';
+import { CURRENCIES, getCurrency, setCurrency, loadRates, rateInfo, type Currency } from '@/lib/currency';
+import { chooseLang } from '@/components/LangSwitch';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Download, Upload, Package, ShieldCheck, Sun, Moon, LogOut } from 'lucide-react';
 import { supabase, must } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { notifyDataChanged } from '@/hooks/useAsync';
-import { hhmm } from '@/lib/format';
+import { hhmm, fmtDate } from '@/lib/format';
 import type { Profile } from '@/lib/types';
-import { Button, Card, Field, Input, PageHeader, useToast, useConfirm } from '@/components/ui';
+import { Button, Card, Field, Input, PageHeader, Select, useToast, useConfirm } from '@/components/ui';
 import { PushCard } from '@/components/PushCard';
 import { useTheme } from '@/lib/theme';
 
 const BACKUP_TABLES = ['packages', 'clients', 'contracts', 'invoices', 'installments', 'payments', 'captures', 'recordings', 'deliveries', 'contents', 'tasks', 'reminders'] as const;
 
+async function chooseCurrency(c: Currency) {
+  const { data } = await supabase.auth.getSession();
+  if (data.session) await supabase.from('profiles').update({ currency: c }).eq('id', data.session.user.id);
+  if (c !== 'BRL') { setCurrency(c, false); await loadRates(true); }
+  setCurrency(c);
+}
+
 export default function Settings() {
+  const ri = rateInfo();
+  const currencyHint = getCurrency() === 'BRL'
+    ? 'Os valores são registrados em reais.'
+    : ri ? `Valores registrados em reais, exibidos convertidos pela cotação do Banco Central Europeu de ${fmtDate(ri.date)} (1 R$ = ${ri.rate.toFixed(4)} ${ri.currency}). Os lançamentos não são alterados.`
+      : 'Cotação indisponível no momento — os valores continuam em reais até a próxima conexão.';
   const { profile, refreshProfile, session, signOut } = useAuth();
   const [theme, setTheme] = useTheme();
   const [p, setP] = useState<Profile | null>(profile);
@@ -97,6 +112,27 @@ export default function Settings() {
                 <Icon className="h-6 w-6" />{l}
               </button>
             ))}
+          </div>
+        </Card>
+
+        <Card title="Idioma e moeda">
+          <div className="space-y-4">
+            <div>
+              <div className="mb-2 text-[13px] font-medium text-mist/70">Idioma</div>
+              <div className="grid grid-cols-3 gap-2" data-no-translate>
+                {LANGS.map((l) => (
+                  <button key={l.value} onClick={() => l.value !== getLang() && chooseLang(l.value)}
+                    className={`rounded-2xl px-2 py-3 text-sm font-semibold ring-1 transition ${getLang() === l.value ? 'bg-lime text-graphite ring-lime' : 'bg-white/[0.04] text-mist/75 ring-white/10'}`}>
+                    {l.label.replace(' (Brasil)', '')}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <Field label="Moeda de exibição" hint={currencyHint}>
+              <Select value={getCurrency()} onChange={(e) => chooseCurrency(e.target.value as Currency)}>
+                {CURRENCIES.map((c) => <option key={c.value} value={c.value}>{c.label} ({c.symbol}){c.value === 'BRL' ? ' — padrão' : ''}</option>)}
+              </Select>
+            </Field>
           </div>
         </Card>
 

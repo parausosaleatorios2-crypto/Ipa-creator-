@@ -1,3 +1,4 @@
+import { getLang } from '@/lib/i18n';
 import clsx from 'clsx';
 import { X, Loader2, Inbox } from 'lucide-react';
 import { createContext, forwardRef, useCallback, useContext, useEffect, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
@@ -120,9 +121,10 @@ export function Checkbox({ checked, onChange, className }: { checked: boolean; o
     </button>
   );
 }
-export function DayPicker({ value, onChange, labels = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'] }: { value: number[]; onChange: (v: number[]) => void; labels?: string[] }) {
+const DAY_INITIALS = { pt: ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'], en: ['S', 'M', 'T', 'W', 'T', 'F', 'S'], es: ['D', 'L', 'M', 'X', 'J', 'V', 'S'] };
+export function DayPicker({ value, onChange, labels = DAY_INITIALS[getLang()] }: { value: number[]; onChange: (v: number[]) => void; labels?: string[] }) {
   return (
-    <div className="flex gap-1.5">
+    <div className="flex gap-1.5" data-no-translate>
       {labels.map((l, i) => {
         const on = value.includes(i);
         return (

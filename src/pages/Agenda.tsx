@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { addDays, addMonths, addWeeks, endOfMonth, endOfWeek, format, isSameMonth, parseISO, startOfMonth, startOfWeek } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 import clsx from 'clsx';
 import { ChevronLeft, ChevronRight, Plus, MapPin, Clock } from 'lucide-react';
 import { supabase, must } from '@/lib/supabase';
 import { useAsync } from '@/hooks/useAsync';
-import { iso, todayIso, hhmm, cap, RECORDING_STATUS } from '@/lib/format';
+import { iso, todayIso, hhmm, cap, RECORDING_STATUS, dateLocale, isEn } from '@/lib/format';
 import type { Recording } from '@/lib/types';
 import { Badge, Button, Card, Empty, IconButton, PageHeader, Spinner, Tabs } from '@/components/ui';
 import { RecordingModal } from '@/components/forms/OpsForms';
@@ -44,9 +43,9 @@ export default function Agenda() {
   }, [data]);
 
   const move = (dir: 1 | -1) => setCursor((c) => (view === 'mes' ? addMonths(c, dir) : view === 'semana' ? addWeeks(c, dir) : addDays(c, dir)));
-  const title = view === 'mes' ? format(cursor, "MMMM 'de' yyyy", { locale: ptBR })
-    : view === 'semana' ? `${format(range[0], 'dd MMM', { locale: ptBR })} – ${format(range[1], 'dd MMM yyyy', { locale: ptBR })}`
-    : format(cursor, "EEEE, dd 'de' MMMM", { locale: ptBR });
+  const title = view === 'mes' ? format(cursor, isEn() ? 'MMMM yyyy' : "MMMM 'de' yyyy", { locale: dateLocale() })
+    : view === 'semana' ? `${format(range[0], 'dd MMM', { locale: dateLocale() })} – ${format(range[1], 'dd MMM yyyy', { locale: dateLocale() })}`
+    : format(cursor, isEn() ? 'EEEE, MMMM dd' : "EEEE, dd 'de' MMMM", { locale: dateLocale() });
   const today = todayIso();
 
   const RecCard = ({ r, compact }: { r: Rec; compact?: boolean }) => (
@@ -107,7 +106,7 @@ export default function Agenda() {
               <Card key={k} pad={false} className={clsx('p-3', k === today && 'ring-lime/40')}>
                 <div className="flex items-center justify-between px-1 pb-2">
                   <button onClick={() => { setCursor(day); setView('dia'); }} className={clsx('text-sm font-semibold', k === today ? 'text-lime' : 'text-white')}>
-                    {cap(format(day, "EEEE, dd/MM", { locale: ptBR }))}
+                    {cap(format(day, isEn() ? 'EEEE, MM/dd' : 'EEEE, dd/MM', { locale: dateLocale() }))}
                   </button>
                   <IconButton label="Adicionar" onClick={() => setModal({ date: k })}><Plus className="h-4 w-4" /></IconButton>
                 </div>

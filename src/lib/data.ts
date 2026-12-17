@@ -1,3 +1,4 @@
+import { localeOf } from './i18n';
 // Consultas compartilhadas entre telas.
 import { supabase, must } from './supabase';
 import type { Client, Contract, InstallmentRow, InstallmentStatus } from './types';
@@ -37,7 +38,7 @@ export async function fetchClientOptions(includeInactive = false) {
 export async function logNote(clientId: string, summary: string) {
   // Observações vão para o próprio cliente (notes) — o histórico registra a alteração.
   const { data } = await supabase.from('clients').select('notes').eq('id', clientId).single();
-  const stamp = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  const stamp = new Date().toLocaleString(localeOf(), { dateStyle: 'short', timeStyle: 'short' });
   const notes = [`[${stamp}] ${summary}`, data?.notes].filter(Boolean).join('\n');
   must(await supabase.from('clients').update({ notes }).eq('id', clientId));
 }

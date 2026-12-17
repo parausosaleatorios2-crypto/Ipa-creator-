@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { supabase, translateError, RESET_URL } from '@/lib/supabase';
 import { Button, Input, useToast } from '@/components/ui';
 import { Logo, Mark } from '@/components/Logo';
+import { LangSwitch } from '@/components/LangSwitch';
 
 type Mode = 'entrar' | 'criar' | 'recuperar';
 
@@ -87,6 +88,7 @@ export default function Login() {
 
       {/* Formulário */}
       <div className="relative flex flex-col overflow-hidden px-6 pb-8 pt-safe sm:px-12">
+        <LangSwitch className="absolute right-3 top-[max(env(safe-area-inset-top),12px)] z-10" />
         <div className="pointer-events-none absolute -top-40 left-1/2 h-[360px] w-[360px] -translate-x-1/2 rounded-full bg-lime/[0.13] blur-[100px] lg:hidden" />
         <div className="relative mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center py-8">
           <div className="mb-9 flex items-center gap-3 lg:hidden">

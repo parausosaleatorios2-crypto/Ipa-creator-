@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react';
 import { eachMonthOfInterval, format, parseISO } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 import { Printer } from 'lucide-react';
 import { supabase, must } from '@/lib/supabase';
 import { useAsync } from '@/hooks/useAsync';
-import { money, todayIso } from '@/lib/format';
+import { money, todayIso, dateLocale } from '@/lib/format';
 import { summarize } from '@/lib/finance';
 import type { InstallmentRow, Invoice, Payment } from '@/lib/types';
 import { Button, Card, Field, Input, PageHeader, Select, Spinner, Stat, Tabs } from '@/components/ui';
@@ -49,7 +48,7 @@ export default function Reports() {
     const months = eachMonthOfInterval({ start: parseISO(start), end: parseISO(end) });
     return months.slice(-12).map((m) => {
       const k = format(m, 'yyyy-MM');
-      return { label: format(m, months.length > 6 ? 'MMM' : 'MMM/yy', { locale: ptBR }),
+      return { label: format(m, months.length > 6 ? 'MMM' : 'MMM/yy', { locale: dateLocale() }),
         a: data.inst.filter((i) => i.due_date.startsWith(k)).reduce((s, i) => s + Number(i.amount), 0),
         b: data.payments.filter((p) => p.paid_at.startsWith(k)).reduce((s, p) => s + Number(p.amount), 0) };
     });

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { supabase, must } from '@/lib/supabase';
-import { money, todayIso, fmtDate, PAYMENT_METHODS, INSTALLMENT_STATUS } from '@/lib/format';
+import { money, moneyBRL, todayIso, fmtDate, PAYMENT_METHODS, INSTALLMENT_STATUS } from '@/lib/format';
 import { splitAmount } from '@/lib/finance';
 import type { InstallmentRow, Invoice, Package, PaymentMethod } from '@/lib/types';
 import { Badge, Button, Field, Input, Modal, MoneyInput, Select, Tabs, Textarea, useConfirm, useToast } from '@/components/ui';
@@ -76,11 +76,11 @@ export function PaymentModal({ open, onClose, installment, clientId: initialClie
   async function save() {
     if (!inst) return toast('Selecione a parcela', 'error');
     if (!amount || amount <= 0) return toast('Informe o valor recebido', 'error');
-    if (amount > Number(inst.balance) + 0.001) return toast(`O valor excede o saldo de ${money(inst.balance)}`, 'error');
+    if (amount > Number(inst.balance) + 0.001) return toast(`O valor excede o saldo de ${moneyBRL(inst.balance)}`, 'error');
     setBusy(true);
     try {
       must(await supabase.from('payments').insert({ installment_id: inst.id, client_id: inst.client_id, amount, paid_at: date, method, notes: notes.trim() || null }));
-      toast(remaining > 0 ? `Pagamento parcial registrado — faltam ${money(remaining)}` : 'Pagamento registrado ✓');
+      toast(remaining > 0 ? `Pagamento parcial registrado — faltam ${moneyBRL(remaining)}` : 'Pagamento registrado ✓');
       notifyDataChanged(); onClose();
     } catch (e) { toast((e as Error).message, 'error'); } finally { setBusy(false); }
   }
@@ -98,7 +98,7 @@ export function PaymentModal({ open, onClose, installment, clientId: initialClie
                   <Select value={instId} onChange={(e) => { setInstId(e.target.value); setAmount(''); }}>
                     <option value="">Selecione…</option>
                     {open_?.map((i) => (
-                      <option key={i.id} value={i.id}>{fmtDate(i.due_date, 'dd/MM')} · {i.label ?? i.invoice_description} · saldo {money(i.balance)}{i.status === 'atrasado' ? ' (atrasado)' : ''}</option>
+                      <option key={i.id} value={i.id}>{fmtDate(i.due_date, 'dd/MM')} · {i.label ?? i.invoice_description} · saldo {moneyBRL(i.balance)}{i.status === 'atrasado' ? ' (atrasado)' : ''}</option>
                     ))}
                   </Select>
                 )}
@@ -114,12 +114,12 @@ export function PaymentModal({ open, onClose, installment, clientId: initialClie
             </div>
             <div className="text-right">
               <div className="text-xs text-mist/50">Saldo</div>
-              <div className="font-display text-lg font-semibold tabular-nums text-white">{money(inst.balance)}</div>
+              <div className="font-display text-lg font-semibold tabular-nums text-white">{moneyBRL(inst.balance)}</div>
             </div>
           </div>
         )}
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Valor recebido" hint={inst && remaining > 0 ? `Restará ${money(remaining)}` : undefined}>
+          <Field label="Valor recebido" hint={inst && remaining > 0 ? `Restará ${moneyBRL(remaining)}` : undefined}>
             <MoneyInput value={amount} onChange={setAmount} />
           </Field>
           <Field label="Data"><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
@@ -172,13 +172,13 @@ export function CaptureModal({ open, onClose, clientId: initial }: { open: boole
         await supabase.from('recordings').insert({ client_id: clientId, recording_date: date, start_time: start, end_time: end,
           recording_type: type === 'video' ? 'Captação avulsa — vídeos' : 'Captação avulsa — vídeos e imagens', notes: notes.trim() || null });
       }
-      toast(`Captação registrada — ${money(total)}`); notifyDataChanged(); onClose();
+      toast(`Captação registrada — ${moneyBRL(total)}`); notifyDataChanged(); onClose();
     } catch (e) { toast((e as Error).message, 'error'); } finally { setBusy(false); }
   }
 
   return (
     <Modal open={open} onClose={onClose} title="Captação avulsa"
-      footer={<><Button variant="secondary" className="flex-1" onClick={onClose}>Cancelar</Button><Button className="flex-1" loading={busy} onClick={save}>Salvar · {money(total)}</Button></>}>
+      footer={<><Button variant="secondary" className="flex-1" onClick={onClose}>Cancelar</Button><Button className="flex-1" loading={busy} onClick={save}>Salvar · {moneyBRL(total)}</Button></>}>
       <div className="space-y-4">
         <Field label="Estabelecimento" required><ClientSelect value={clientId} onChange={setClientId} /></Field>
         <Field label="Tipo de captação">
@@ -187,7 +187,7 @@ export function CaptureModal({ open, onClose, clientId: initial }: { open: boole
               <button key={k} type="button" onClick={() => { setType(k); setRate(rateFor(k)); }}
                 className={`rounded-2xl p-3 text-left ring-1 transition ${type === k ? 'bg-lime/10 ring-lime' : 'bg-white/[0.03] ring-white/10'}`}>
                 <div className="text-sm font-medium text-white">{l}</div>
-                <div className="text-xs text-mist/55">{money(rateFor(k))}/hora · entregue editado</div>
+                <div className="text-xs text-mist/55">{moneyBRL(rateFor(k))}/hora · entregue editado</div>
               </button>
             ))}
           </div>
@@ -197,7 +197,7 @@ export function CaptureModal({ open, onClose, clientId: initial }: { open: boole
           <Field label="Valor/hora" className="col-span-2"><MoneyInput value={rate} onChange={setRate} /></Field>
         </div>
         <div className="flex items-center justify-between rounded-2xl bg-lime px-4 py-3 text-graphite">
-          <span className="text-sm font-medium">Valor total</span><span className="font-display text-xl font-bold tabular-nums">{money(total)}</span>
+          <span className="text-sm font-medium">Valor total</span><span className="font-display text-xl font-bold tabular-nums">{moneyBRL(total)}</span>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Data"><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
@@ -280,7 +280,7 @@ export function InvoiceEditor({ open, onClose, invoiceId }: { open: boolean; onC
 
   async function save() {
     if (!inv) return;
-    if (Math.abs(diff) > 0.009) return toast(`A soma das parcelas (${money(sum)}) precisa ser igual ao total (${money(total)})`, 'error');
+    if (Math.abs(diff) > 0.009) return toast(`A soma das parcelas (${moneyBRL(sum)}) precisa ser igual ao total (${moneyBRL(total)})`, 'error');
     if (rows.some((r) => r.amount < r.received)) return toast('Uma parcela ficou menor do que o valor já recebido nela', 'error');
     setBusy(true);
     try {
@@ -305,9 +305,9 @@ export function InvoiceEditor({ open, onClose, invoiceId }: { open: boolean; onC
         <div className="space-y-4">
           <div className="text-sm text-mist/70">{inv.description}</div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <Field label="Valor base"><div className="flex h-11 items-center rounded-xl bg-white/5 px-3 tabular-nums text-white">{money(inv.base_amount)}</div></Field>
+            <Field label="Valor base"><div className="flex h-11 items-center rounded-xl bg-white/5 px-3 tabular-nums text-white">{moneyBRL(inv.base_amount)}</div></Field>
             <Field label="Desconto (−) / extra (+)"><Input type="number" step="0.01" inputMode="decimal" value={adjust} onChange={(e) => setAdjust(e.target.value === '' ? '' : +e.target.value)} /></Field>
-            <Field label="Total" className="col-span-2 sm:col-span-1"><div className="flex h-11 items-center rounded-xl bg-lime/15 px-3 font-semibold tabular-nums text-lime">{money(total)}</div></Field>
+            <Field label="Total" className="col-span-2 sm:col-span-1"><div className="flex h-11 items-center rounded-xl bg-lime/15 px-3 font-semibold tabular-nums text-lime">{moneyBRL(total)}</div></Field>
           </div>
           {Number(adjust) !== 0 && <Field label="Motivo do ajuste" optional><Input value={adjustNote} onChange={(e) => setAdjustNote(e.target.value)} /></Field>}
 
@@ -329,12 +329,12 @@ export function InvoiceEditor({ open, onClose, invoiceId }: { open: boolean; onC
                 </button>
                 <Input type="date" value={r.due_date} onChange={(e) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, due_date: e.target.value } : x)))} />
                 <MoneyInput value={r.amount} onChange={(v) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, amount: Number(v || 0) } : x)))} />
-                {r.received > 0 && <div className="col-span-full text-xs text-mist/50">Já recebido: {money(r.received)}</div>}
+                {r.received > 0 && <div className="col-span-full text-xs text-mist/50">Já recebido: {moneyBRL(r.received)}</div>}
               </div>
             ))}
           </div>
           <div className={`rounded-xl px-3 py-2 text-sm ${Math.abs(diff) < 0.01 ? 'bg-lime/10 text-lime' : 'bg-amber-400/10 text-amber-300'}`}>
-            Soma das parcelas: {money(sum)} {Math.abs(diff) >= 0.01 && `— diferença de ${money(diff)}`}
+            Soma das parcelas: {moneyBRL(sum)} {Math.abs(diff) >= 0.01 && `— diferença de ${moneyBRL(diff)}`}
           </div>
           {rows.every((r) => r.received === 0) && (
             <div className="border-t border-white/[0.07] pt-4">

@@ -26,13 +26,10 @@
     <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="/splash/splash-750x1334.png" />
   </head>
   <body>
-    <div id="root">
-      <!-- Tela de carregamento (antes do JS) -->
-      <div style="position:fixed;inset:0;display:grid;place-items:center;background:rgb(var(--canvas))">
-        <img src="/oryon-mark.svg" width="64" height="64" alt="ORYON" style="animation:p 1.4s ease-in-out infinite" />
-      </div>
-      <style>@keyframes p{0%,100%{opacity:.5;transform:scale(.94)}50%{opacity:1;transform:scale(1)}}</style>
-    </div>
+    <div id="root"></div>
+    <!-- Tela de carregamento: escura na 1ª abertura (a animação começa daqui) -->
+    <div id="boot" style="position:fixed;inset:0;z-index:150;background:#0A0C0B"></div>
+    <script>try{if(sessionStorage.getItem('oryon-intro-shown')){var b=document.getElementById('boot');b.style.background='rgb(var(--canvas))'}}catch(e){}</script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

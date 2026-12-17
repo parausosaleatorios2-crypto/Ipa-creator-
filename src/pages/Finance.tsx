@@ -1,15 +1,15 @@
+import { CurrencyNote } from '@/components/CurrencyNote';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { addMonths, format, parseISO, subMonths } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
-import { ChevronLeft, ChevronRight, HandCoins, Camera, FilePlus2, RefreshCw, CheckCheck } from 'lucide-react';
+import { addMonths, parseISO, subMonths } from 'date-fns';
+import { ChevronLeft, ChevronRight, HandCoins, Camera, FilePlus2, RefreshCw, CheckCheck, Trash2 } from 'lucide-react';
 import { supabase, must } from '@/lib/supabase';
 import { SwipeToDelete } from '@/components/Swipe';
 import { useAsync, notifyDataChanged } from '@/hooks/useAsync';
-import { money, todayIso, iso, cap, fmtDate, PAYMENT_METHODS } from '@/lib/format';
+import { money, todayIso, iso, cap, fmtDate, fmtMonth, PAYMENT_METHODS } from '@/lib/format';
 import { summarize } from '@/lib/finance';
 import type { InstallmentRow, InstallmentStatus, Invoice, Payment } from '@/lib/types';
-import { Button, Card, Empty, IconButton, PageHeader, Select, Spinner, Tabs, useToast, useConfirm } from '@/components/ui';
+import { Button, Card, Empty, Modal, IconButton, PageHeader, Select, Spinner, Tabs, useToast, useConfirm } from '@/components/ui';
 import { CaptureModal, ExtraChargeModal, InstallmentLine, InvoiceEditor, PaymentModal } from '@/components/forms/FinanceForms';
 
 type InvJ = Invoice & { contracts: { package_name: string } | null; clients: { name: string } | null };
@@ -57,6 +57,14 @@ export default function Finance() {
     try { must(await supabase.rpc('pay_installment_full', { p_installment: i.id, p_method: 'pix' })); toast('Pagamento registrado ✓'); notifyDataChanged(); reload(true); }
     catch (e) { toast((e as Error).message, 'error'); }
   }
+  const [del, setDel] = useState<InstallmentRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  async function confirmDelete() {
+    if (!del) return;
+    setDeleting(true);
+    try { must(await supabase.rpc('delete_installment', { p_installment: del.id })); toast('Lançamento excluído'); setDel(null); notifyDataChanged(); reload(true); }
+    catch (e) { toast((e as Error).message, 'error'); } finally { setDeleting(false); }
+  }
   async function removePayment(p: Payment & { clients: { name: string } | null }) {
     if (!(await confirm(`Excluir o pagamento de ${money(p.amount)} (${p.clients?.name ?? 'cliente'})? A cobrança volta a ficar em aberto.`))) return;
     try { must(await supabase.from('payments').delete().eq('id', p.id)); toast('Pagamento excluído'); notifyDataChanged(); reload(true); }
@@ -84,29 +92,34 @@ export default function Finance() {
 
       <div className="mb-4 flex items-center gap-1">
         <IconButton label="Mês anterior" onClick={() => setMonth(iso(subMonths(parseISO(month), 1)))}><ChevronLeft className="h-5 w-5" /></IconButton>
-        <div className="flex-1 text-center font-display text-lg font-semibold text-white">{cap(format(parseISO(month), "MMMM 'de' yyyy", { locale: ptBR }))}</div>
+        <div className="flex-1 text-center font-display text-lg font-semibold text-white">{cap(fmtMonth(month))}</div>
         <IconButton label="Próximo mês" onClick={() => setMonth(iso(addMonths(parseISO(month), 1)))}><ChevronRight className="h-5 w-5" /></IconButton>
       </div>
 
       {loading && !data ? <Spinner /> : !data || !fin ? null : (
         <div className="space-y-4">
-          <Card>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {([['Recebido', fin.recebido, 'text-lime'], ['A receber', fin.pendente, 'text-white'], ['Atrasado', fin.atrasado, fin.atrasado > 0 ? 'text-red-300' : 'text-white']] as const).map(([l, v, c]) => (
-                <div key={l} className="flex items-baseline justify-between sm:block">
-                  <div className="text-sm text-mist/65">{l}</div>
-                  <div className={`font-display text-2xl font-semibold tabular-nums sm:mt-1 sm:text-3xl ${c}`}>{money(v)}</div>
-                </div>
-              ))}
-            </div>
-          </Card>
+          <div className="grid grid-cols-3 gap-2.5">
+            {([
+              ['Recebido', fin.recebido, 'text-lime', 'pagos neste mês'],
+              ['A receber', fin.pendente, 'text-white', 'dentro do prazo'],
+              ['Atrasado', fin.atrasado, fin.atrasado > 0 ? 'text-red-400' : 'text-white', 'vencidos'],
+            ] as const).map(([l, v, c, h]) => (
+              <div key={l} className="glass rounded-3xl p-3.5 ring-1 ring-white/[0.07] animate-rise">
+                <div className="text-[12px] font-semibold text-mist/65">{l}</div>
+                <div className={`mt-1.5 whitespace-nowrap font-display font-semibold tabular-nums ${c}`} style={{ fontSize: 'clamp(14px, 4.2vw, 26px)' }}>{money(v)}</div>
+                <div className="mt-0.5 text-[11px] text-mist/45">{h}</div>
+              </div>
+            ))}
+          </div>
 
+          <CurrencyNote className="-mt-1 px-1" />
           <Card>
             <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <Tabs value={status === 'pago' ? 'pago' : 'todas'} onChange={(v) => setStatus(v)}
                 items={[{ value: 'todas', label: `A receber (${open.length})` }, { value: 'pago', label: `Pagos (${paid.length})` }]} />
               {clients.length > 1 && <Select value={client} onChange={(e) => setClient(e.target.value)} className="sm:max-w-[220px]"><option value="">Todos os clientes</option>{clients.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</Select>}
             </div>
+            {shown.length > 0 && status !== 'pago' && <div className="-mt-1 mb-1 text-xs text-mist/50">Lançou algo errado? Arraste o lançamento para o lado para excluir.</div>}
             {shown.length === 0 ? (
               <Empty title={status === 'pago' ? 'Nenhum pagamento neste mês' : 'Nada a receber 🎉'}
                 text={data.inst.length ? undefined : 'As cobranças aparecem aqui sozinhas quando o cliente tem um pacote.'} />
@@ -122,7 +135,7 @@ export default function Finance() {
                   );
                   return Number(i.received) > 0
                     ? <SwipeToDelete key={i.id} label="Desfazer" onDelete={() => undoInstallment(i)}>{row}</SwipeToDelete>
-                    : <div key={i.id}>{row}</div>;
+                    : <SwipeToDelete key={i.id} onDelete={() => setDel(i)}>{row}</SwipeToDelete>;
                 })}
               </div>
             )}
@@ -155,6 +168,22 @@ export default function Finance() {
         </div>
       )}
 
+      <Modal open={!!del} onClose={() => setDel(null)} title="Excluir lançamento?"
+        footer={<><Button variant="ghost" onClick={() => setDel(null)}>Cancelar</Button><Button variant="danger" loading={deleting} onClick={confirmDelete}><Trash2 className="h-4 w-4" /> Excluir</Button></>}>
+        {del && (
+          <div className="space-y-4">
+            <div className="rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/10">
+              <div className="font-semibold text-white">{del.client_name}</div>
+              <div className="mt-0.5 text-sm text-mist/60">{del.label ?? del.invoice_description ?? 'Lançamento'}</div>
+              <div className="mt-3 flex items-end justify-between">
+                <div className="text-sm text-mist/60">Vencimento {fmtDate(del.due_date)}</div>
+                <div className="font-display text-xl font-semibold tabular-nums text-white">{money(del.amount)}</div>
+              </div>
+            </div>
+            <p className="text-sm text-mist/65">Só este lançamento será removido. Os totais e indicadores serão atualizados na hora. Essa ação não pode ser desfeita.</p>
+          </div>
+        )}
+      </Modal>
       <PaymentModal open={modal?.kind === 'pay'} onClose={() => { setModal(null); reload(true); }} installment={modal?.inst} />
       <CaptureModal open={modal?.kind === 'capture'} onClose={() => { setModal(null); reload(true); }} />
       <ExtraChargeModal open={modal?.kind === 'extra'} onClose={() => { setModal(null); reload(true); }} />

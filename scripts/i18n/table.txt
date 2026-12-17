@@ -1,0 +1,572 @@
+# pt ¦ en ¦ es   (uma linha por texto; gerado em src/lib/i18n/en.ts e es.ts por scripts/i18n/build.py)
+Início ¦ Home ¦ Inicio
+Clientes ¦ Clients ¦ Clientes
+Cliente ¦ Client ¦ Cliente
+Agenda ¦ Schedule ¦ Agenda
+Lembretes ¦ Reminders ¦ Recordatorios
+Lembrete ¦ Reminder ¦ Recordatorio
+Financeiro ¦ Finance ¦ Finanzas
+Rotina ¦ Routine ¦ Rutina
+Produção ¦ Production ¦ Producción
+Relatórios ¦ Reports ¦ Informes
+Ajustes ¦ Settings ¦ Ajustes
+Mais ¦ More ¦ Más
+Menu ¦ Menu ¦ Menú
+Notificações ¦ Notifications ¦ Notificaciones
+Painel ¦ Dashboard ¦ Panel
+Sair ¦ Sign out ¦ Salir
+Sair da conta ¦ Sign out ¦ Cerrar sesión
+Trocar tema ¦ Switch theme ¦ Cambiar tema
+Idioma ¦ Language ¦ Idioma
+Fechar ¦ Close ¦ Cerrar
+Voltar ¦ Back ¦ Volver
+Anterior ¦ Previous ¦ Anterior
+Próximo ¦ Next ¦ Siguiente
+Avançar ¦ Next ¦ Siguiente
+Salvar ¦ Save ¦ Guardar
+Salvar · ¦ Save · ¦ Guardar ·
+Salvo ✓ ¦ Saved ✓ ¦ Guardado ✓
+Cancelar ¦ Cancel ¦ Cancelar
+Confirmar ¦ Confirm ¦ Confirmar
+Excluir ¦ Delete ¦ Eliminar
+Excluindo… ¦ Deleting… ¦ Eliminando…
+Editar ¦ Edit ¦ Editar
+Remover ¦ Remove ¦ Quitar
+Adicionar ¦ Add ¦ Agregar
+Registrar ¦ Record ¦ Registrar
+Abrir ¦ Open ¦ Abrir
+Ver tudo ¦ See all ¦ Ver todo
+Desfazer ¦ Undo ¦ Deshacer
+Tentar novamente ¦ Try again ¦ Intentar de nuevo
+Ligar ¦ Call ¦ Llamar
+Hoje ¦ Today ¦ Hoy
+hoje ¦ today ¦ hoy
+Dia ¦ Day ¦ Día
+Dias ¦ Days ¦ Días
+Semana ¦ Week ¦ Semana
+Mês ¦ Month ¦ Mes
+Ano ¦ Year ¦ Año
+Período ¦ Period ¦ Período
+Data ¦ Date ¦ Fecha
+De ¦ From ¦ Desde
+Até ¦ To ¦ Hasta
+de ¦ of ¦ de
+a ¦ to ¦ a
+às ¦ at ¦ a las
+para ¦ for ¦ para
+Mês anterior ¦ Previous month ¦ Mes anterior
+Próximo mês ¦ Next month ¦ Mes siguiente
+Horário ¦ Time ¦ Hora
+Horas ¦ Hours ¦ Horas
+Total ¦ Total ¦ Total
+Status ¦ Status ¦ Estado
+Situação ¦ Status ¦ Situación
+Opcional ¦ Optional ¦ Opcional
+Obrigatório ¦ Required ¦ Obligatorio
+Nenhuma ¦ None ¦ Ninguna
+Todos ¦ All ¦ Todos
+Outro ¦ Other ¦ Otro
+Outros ¦ Others ¦ Otros
+Geral ¦ General ¦ General
+Sistema ¦ System ¦ Sistema
+Extra ¦ Extra ¦ Extra
+Extras ¦ Extras ¦ Extras
++ Extra ¦ + Extra ¦ + Extra
+Seg ¦ Mon ¦ Lun
+Ter ¦ Tue ¦ Mar
+Qua ¦ Wed ¦ Mié
+Qui ¦ Thu ¦ Jue
+Sex ¦ Fri ¦ Vie
+Sáb ¦ Sat ¦ Sáb
+Dom ¦ Sun ¦ Dom
+Segunda-feira ¦ Monday ¦ Lunes
+Terça-feira ¦ Tuesday ¦ Martes
+Quarta-feira ¦ Wednesday ¦ Miércoles
+Quinta-feira ¦ Thursday ¦ Jueves
+Sexta-feira ¦ Friday ¦ Viernes
+Sábado ¦ Saturday ¦ Sábado
+Domingo ¦ Sunday ¦ Domingo
+Seg a sex ¦ Mon to Fri ¦ Lun a vie
+Segunda a sexta ¦ Monday to Friday ¦ Lunes a viernes
+Seg, Ter, Qua, Qui, Sex ¦ Mon, Tue, Wed, Thu, Fri ¦ Lun, Mar, Mié, Jue, Vie
+Todos os dias ¦ Every day ¦ Todos los días
+Boa noite ¦ Good evening ¦ Buenas noches
+Boa tarde ¦ Good afternoon ¦ Buenas tardes
+Bom dia ¦ Good morning ¦ Buenos días
+criador ¦ creator ¦ creador
+studio ¦ studio ¦ studio
+Studio ¦ Studio ¦ Studio
+Suas produções sob controle. ¦ Your productions under control. ¦ Tus producciones bajo control.
+Gerencie gravações, organize clientes e acompanhe seu faturamento em um só lugar. ¦ Manage shoots, organize clients and track your revenue in one place. ¦ Gestiona grabaciones, organiza clientes y sigue tu facturación en un solo lugar.
+Bem-vindo de volta ¦ Welcome back ¦ Bienvenido de nuevo
+Entre para acessar seu painel. ¦ Sign in to access your dashboard. ¦ Inicia sesión para acceder a tu panel.
+Entrar ¦ Sign in ¦ Entrar
+Criar conta ¦ Create account ¦ Crear cuenta
+Crie sua conta ¦ Create your account ¦ Crea tu cuenta
+Leva menos de um minuto. ¦ It takes less than a minute. ¦ Toma menos de un minuto.
+Recuperar senha ¦ Reset password ¦ Recuperar contraseña
+Enviaremos um link para criar uma nova senha. ¦ We'll send you a link to create a new password. ¦ Te enviaremos un enlace para crear una nueva contraseña.
+Voltar para o login ¦ Back to sign in ¦ Volver al inicio de sesión
+Nome ¦ Name ¦ Nombre
+Como quer ser chamado ¦ What should we call you ¦ Cómo quieres que te llamemos
+E-mail ¦ Email ¦ Correo electrónico
+Senha ¦ Password ¦ Contraseña
+Nova senha ¦ New password ¦ Nueva contraseña
+Repita a senha ¦ Repeat password ¦ Repite la contraseña
+Esqueceu a senha? ¦ Forgot password? ¦ ¿Olvidaste tu contraseña?
+Mostrar senha ¦ Show password ¦ Mostrar contraseña
+Ocultar senha ¦ Hide password ¦ Ocultar contraseña
+Mínimo de 6 caracteres ¦ At least 6 characters ¦ Mínimo 6 caracteres
+Enviar link ¦ Send link ¦ Enviar enlace
+Salvar nova senha ¦ Save new password ¦ Guardar nueva contraseña
+Senha alterada ✓ ¦ Password changed ✓ ¦ Contraseña cambiada ✓
+Conexão segura · seus dados ficam protegidos ¦ Secure connection · your data stays protected ¦ Conexión segura · tus datos quedan protegidos
+Gestão para produtores audiovisuais ¦ Management for video producers ¦ Gestión para productores audiovisuales
+Sua operação audiovisual, ¦ Your video business, ¦ Tu operación audiovisual,
+organizada ¦ organized ¦ organizada
+em um só lugar. ¦ in one place. ¦ en un solo lugar.
+Clientes, contratos e cobranças automáticas ¦ Clients, contracts and automatic billing ¦ Clientes, contratos y cobros automáticos
+Agenda de gravações e captações avulsas ¦ Shoot schedule and one-off shoots ¦ Agenda de grabaciones y grabaciones sueltas
+Lembretes de postagem no seu iPhone ¦ Posting reminders on your iPhone ¦ Recordatorios de publicación en tu iPhone
+Conta criada! Agora é só entrar com seu e-mail e senha. ¦ Account created! Now just sign in with your email and password. ¦ ¡Cuenta creada! Ahora solo inicia sesión con tu correo y contraseña.
+Enviamos um link para o seu e-mail. Abra, crie a nova senha e depois volte aqui para entrar. ¦ We sent a link to your email. Open it, create the new password and come back here to sign in. ¦ Enviamos un enlace a tu correo. Ábrelo, crea la nueva contraseña y vuelve aquí para entrar.
+E-mail ou senha incorretos. ¦ Incorrect email or password. ¦ Correo o contraseña incorrectos.
+Este e-mail já está cadastrado. ¦ This email is already registered. ¦ Este correo ya está registrado.
+Confirme seu e-mail antes de entrar. ¦ Confirm your email before signing in. ¦ Confirma tu correo antes de entrar.
+A senha precisa ter pelo menos 6 caracteres ¦ The password must have at least 6 characters ¦ La contraseña debe tener al menos 6 caracteres
+A senha precisa ter pelo menos 6 caracteres. ¦ The password must have at least 6 characters. ¦ La contraseña debe tener al menos 6 caracteres.
+As senhas não conferem ¦ Passwords don't match ¦ Las contraseñas no coinciden
+Sem conexão com o servidor. Verifique sua internet. ¦ Can't reach the server. Check your internet. ¦ Sin conexión con el servidor. Revisa tu internet.
+Registro duplicado — já existe um item igual. ¦ Duplicate record — an identical item already exists. ¦ Registro duplicado: ya existe un elemento igual.
+Item relacionado não encontrado. ¦ Related item not found. ¦ Elemento relacionado no encontrado.
+Tente outro nome. ¦ Try another name. ¦ Prueba con otro nombre.
+Captação avulsa ¦ One-off shoot ¦ Grabación suelta
+Registrar horas, valor e já colocar na agenda ¦ Log hours and price, and add it to the schedule ¦ Registra horas y valor, y agrégala a la agenda
+Registrar captação avulsa ¦ Log one-off shoot ¦ Registrar grabación suelta
+Novo cliente ¦ New client ¦ Nuevo cliente
+Novo lembrete ¦ New reminder ¦ Nuevo recordatorio
+Recebi pagamento ¦ Payment received ¦ Recibí un pago
+Faturamento do mês ¦ Monthly revenue ¦ Facturación del mes
+trabalhos registrados ¦ work recorded ¦ trabajos registrados
+Total recebido ¦ Total received ¦ Total recibido
+pago pelos clientes ¦ paid by clients ¦ pagado por los clientes
+Clientes ativos ¦ Active clients ¦ Clientes activos
+Gravações no mês ¦ Shoots this month ¦ Grabaciones del mes
+Postagens na semana ¦ Posts this week ¦ Publicaciones de la semana
+Faturamento · 6 meses ¦ Revenue · 6 months ¦ Facturación · 6 meses
+Faturamento ¦ Revenue ¦ Facturación
+Previsto ¦ Expected ¦ Previsto
+Recebido ¦ Received ¦ Recibido
+Rotina da semana ¦ Weekly routine ¦ Rutina de la semana
+tarefas feitas ¦ tasks done ¦ tareas hechas
+feitas ¦ done ¦ hechas
+Postar hoje ¦ Post today ¦ Publicar hoy
+Nada para postar hoje ¦ Nothing to post today ¦ Nada para publicar hoy
+Crie lembretes para cada cliente: Stories, Reels ou Post. ¦ Create reminders for each client: Stories, Reels or Post. ¦ Crea recordatorios para cada cliente: Stories, Reels o Post.
+Criar lembrete ¦ Create reminder ¦ Crear recordatorio
+Toque para marcar como postado ¦ Tap to mark as posted ¦ Toca para marcar como publicado
+Nenhuma postagem marcada para hoje. ¦ No posts scheduled for today. ¦ No hay publicaciones para hoy.
+Todas as postagens de hoje feitas! 🎉 ¦ All of today's posts are done! 🎉 ¦ ¡Todas las publicaciones de hoy hechas! 🎉
+Falta 1 postagem hoje. ¦ 1 post left today. ¦ Falta 1 publicación hoy.
+Tudo postado hoje! 🎉 ¦ Everything posted today! 🎉 ¦ ¡Todo publicado hoy! 🎉
+Tudo postado hoje! 🎉 Mandou bem! ¦ Everything posted today! 🎉 Well done! ¦ ¡Todo publicado hoy! 🎉 ¡Bien hecho!
+Dinheiro do mês ¦ Money this month ¦ Dinero del mes
+Próximas gravações ¦ Upcoming shoots ¦ Próximas grabaciones
+Nenhuma gravação nos próximos dias ¦ No shoots in the coming days ¦ Ninguna grabación en los próximos días
+Relatórios ¦ Reports ¦ Informes
+A receber ¦ To receive ¦ Por cobrar
+Atrasado ¦ Overdue ¦ Atrasado
+Valores pendentes ¦ Pending amounts ¦ Valores pendientes
+Valores atrasados ¦ Overdue amounts ¦ Valores atrasados
+pagos neste mês ¦ paid this month ¦ pagados este mes
+dentro do prazo ¦ not yet due ¦ dentro del plazo
+vencidos ¦ past due ¦ vencidos
+Pagos ¦ Paid ¦ Pagados
+Pago ¦ Paid ¦ Pagado
+Pendente ¦ Pending ¦ Pendiente
+Parcial ¦ Partial ¦ Parcial
+Em aberto ¦ Open ¦ Abierto
+Recebi ¦ Received ¦ Recibido
+Receber ¦ Receive ¦ Cobrar
+Todos os clientes ¦ All clients ¦ Todos los clientes
+Nada a receber 🎉 ¦ Nothing to receive 🎉 ¦ Nada por cobrar 🎉
+Nenhum pagamento neste mês ¦ No payments this month ¦ Ningún pago este mes
+As cobranças aparecem aqui sozinhas quando o cliente tem um pacote. ¦ Charges appear here automatically when the client has a package. ¦ Los cobros aparecen aquí solos cuando el cliente tiene un paquete.
+Pagamentos recebidos ¦ Payments received ¦ Pagos recibidos
+Confirmou errado? Arraste para o lado para excluir. ¦ Confirmed by mistake? Swipe sideways to delete. ¦ ¿Confirmaste por error? Desliza hacia un lado para eliminar.
+Lançou algo errado? Arraste o lançamento para o lado para excluir. ¦ Entered something wrong? Swipe the entry sideways to delete it. ¦ ¿Registraste algo mal? Desliza el registro hacia un lado para eliminarlo.
+Arraste um pagamento para o lado para excluir. ¦ Swipe a payment sideways to delete it. ¦ Desliza un pago hacia un lado para eliminarlo.
+Excluir lançamento? ¦ Delete entry? ¦ ¿Eliminar registro?
+Lançamento ¦ Entry ¦ Registro
+Lançamento excluído ¦ Entry deleted ¦ Registro eliminado
+Só este lançamento será removido. Os totais e indicadores serão atualizados na hora. Essa ação não pode ser desfeita. ¦ Only this entry will be removed. Totals and indicators update right away. This can't be undone. ¦ Solo se eliminará este registro. Los totales e indicadores se actualizan al instante. Esta acción no se puede deshacer.
+Vencimento ¦ Due date ¦ Vencimiento
+Pagamento desfeito ¦ Payment undone ¦ Pago deshecho
+Pagamento excluído ¦ Payment deleted ¦ Pago eliminado
+Pagamento registrado ✓ ¦ Payment recorded ✓ ¦ Pago registrado ✓
+Captação avulsa — Vídeos ¦ One-off shoot — Videos ¦ Grabación suelta — Videos
+Captação avulsa — Vídeos e imagens ¦ One-off shoot — Videos and photos ¦ Grabación suelta — Videos e imágenes
+Captação avulsa — vídeos ¦ One-off shoot — videos ¦ Grabación suelta — videos
+Captação avulsa — vídeos e imagens ¦ One-off shoot — videos and photos ¦ Grabación suelta — videos e imágenes
+Cobrança extra ¦ Extra charge ¦ Cobro extra
+Cobrança extra criada ¦ Extra charge created ¦ Cobro extra creado
+Atualizar cobranças ¦ Update charges ¦ Actualizar cobros
+Cobranças do mês já estavam geradas ¦ This month's charges were already generated ¦ Los cobros del mes ya estaban generados
+Criar cobrança ¦ Create charge ¦ Crear cobro
+Excluir cobrança ¦ Delete charge ¦ Eliminar cobro
+Cobrança excluída ¦ Charge deleted ¦ Cobro eliminado
+Cobrança e captação excluídas ¦ Charge and shoot deleted ¦ Cobro y grabación eliminados
+Cobrança atualizada ¦ Charge updated ¦ Cobro actualizado
+Editar cobrança ¦ Edit charge ¦ Editar cobro
+Lançou essa cobrança por engano? ¦ Created this charge by mistake? ¦ ¿Creaste este cobro por error?
+Excluir esta cobrança e todas as parcelas dela? Se for de uma captação avulsa, a captação também é apagada. ¦ Delete this charge and all its installments? If it's from a one-off shoot, the shoot is deleted too. ¦ ¿Eliminar este cobro y todas sus cuotas? Si es de una grabación suelta, la grabación también se elimina.
+Esta cobrança já tem pagamento registrado. Estorne o pagamento antes de excluir. ¦ This charge already has a payment. Remove the payment before deleting. ¦ Este cobro ya tiene un pago registrado. Elimina el pago antes de borrar.
+Este lançamento já tem pagamento registrado. Exclua o pagamento antes. ¦ This entry already has a payment. Delete the payment first. ¦ Este registro ya tiene un pago. Elimina el pago primero.
+Lançamento não encontrado ¦ Entry not found ¦ Registro no encontrado
+Cobrança não encontrada ¦ Charge not found ¦ Cobro no encontrado
+Registrar pagamento ¦ Record payment ¦ Registrar pago
+Pagamento ¦ Payment ¦ Pago
+Pagamentos ¦ Payments ¦ Pagos
+Pagamentos realizados ¦ Payments made ¦ Pagos realizados
+Parcela ¦ Installment ¦ Cuota
+Parcelas ¦ Installments ¦ Cuotas
+Parcela / cobrança ¦ Installment / charge ¦ Cuota / cobro
+Selecione a parcela ¦ Select the installment ¦ Selecciona la cuota
+Valor ¦ Amount ¦ Valor
+Valor recebido ¦ Amount received ¦ Valor recibido
+Informe o valor recebido ¦ Enter the amount received ¦ Indica el valor recibido
+Forma de pagamento ¦ Payment method ¦ Forma de pago
+Dinheiro ¦ Cash ¦ Efectivo
+Transferência ¦ Bank transfer ¦ Transferencia
+Cartão ¦ Card ¦ Tarjeta
+Boleto ¦ Bank slip ¦ Boleto
+Observações ¦ Notes ¦ Observaciones
+Saldo ¦ Balance ¦ Saldo
+· saldo ¦ · balance ¦ · saldo
+Já recebido no total: ¦ Already received in total: ¦ Ya recibido en total:
+Possui pagamento ¦ Has a payment ¦ Tiene pago
+Uma parcela ficou menor do que o valor já recebido nela ¦ An installment is lower than the amount already received on it ¦ Una cuota quedó menor que el valor ya recibido
+Número de parcelas inválido ¦ Invalid number of installments ¦ Número de cuotas no válido
+Dividir igualmente ¦ Split equally ¦ Dividir en partes iguales
+Valor base ¦ Base amount ¦ Valor base
+Desconto (−) / extra (+) ¦ Discount (−) / extra (+) ¦ Descuento (−) / extra (+)
+Motivo do ajuste ¦ Reason for adjustment ¦ Motivo del ajuste
+Ex.: desconto de fidelidade ¦ E.g.: loyalty discount ¦ Ej.: descuento por fidelidad
+Preencha cliente, descrição e valor ¦ Fill in client, description and amount ¦ Completa cliente, descripción y valor
+Descrição ¦ Description ¦ Descripción
+Ex.: Reels extra de lançamento ¦ E.g.: extra launch Reels ¦ Ej.: Reels extra de lanzamiento
+Tipo de captação ¦ Shoot type ¦ Tipo de grabación
+Somente vídeos ¦ Videos only ¦ Solo videos
+Vídeos e imagens ¦ Videos and photos ¦ Videos e imágenes
+Valor/hora ¦ Rate/hour ¦ Valor/hora
+Valor por hora ¦ Hourly rate ¦ Valor por hora
+/hora ¦ /hour ¦ /hora
+/hora · entregue editado ¦ /hour · delivered edited ¦ /hora · entregado editado
+Informe a quantidade de horas ¦ Enter the number of hours ¦ Indica la cantidad de horas
+Adicionar à agenda de gravações ¦ Add to the shoot schedule ¦ Agregar a la agenda de grabaciones
+Valor total ¦ Total amount ¦ Valor total
+Moeda de exibição ¦ Display currency ¦ Moneda de visualización
+Idioma e moeda ¦ Language and currency ¦ Idioma y moneda
+Real brasileiro ¦ Brazilian real ¦ Real brasileño
+Dólar americano ¦ US dollar ¦ Dólar estadounidense
+Euro ¦ Euro ¦ Euro
+— padrão ¦ — default ¦ — predeterminada
+Os valores são registrados em reais. ¦ Amounts are recorded in Brazilian reais. ¦ Los valores se registran en reales.
+Cotação indisponível no momento — os valores continuam em reais até a próxima conexão. ¦ Exchange rate unavailable right now — amounts stay in reais until the next connection. ¦ Cotización no disponible ahora: los valores siguen en reales hasta la próxima conexión.
+Aparência ¦ Appearance ¦ Apariencia
+Claro ¦ Light ¦ Claro
+Escuro ¦ Dark ¦ Oscuro
+Horário padrão dos lembretes ¦ Default reminder time ¦ Hora predeterminada de los recordatorios
+Usado ao criar um lembrete novo. ¦ Used when creating a new reminder. ¦ Se usa al crear un recordatorio nuevo.
+Minha conta ¦ My account ¦ Mi cuenta
+Seu nome ¦ Your name ¦ Tu nombre
+Seus dados ficam salvos na nuvem e protegidos. ¦ Your data is saved in the cloud and protected. ¦ Tus datos quedan guardados en la nube y protegidos.
+Pacotes e preços ¦ Packages and prices ¦ Paquetes y precios
+Fazer backup ¦ Back up ¦ Hacer copia de seguridad
+Restaurar backup ¦ Restore backup ¦ Restaurar copia
+Backup exportado ¦ Backup exported ¦ Copia exportada
+Backup pronto ¦ Backup ready ¦ Copia lista
+Backup restaurado ✓ ¦ Backup restored ✓ ¦ Copia restaurada ✓
+Backup ORYON Studio ¦ ORYON Studio backup ¦ Copia de ORYON Studio
+Arquivo não é um backup da ORYON Studio ¦ This file is not an ORYON Studio backup ¦ El archivo no es una copia de ORYON Studio
+Restaurar este backup? Registros com o mesmo identificador serão atualizados e os ausentes recriados. Nada será apagado. ¦ Restore this backup? Records with the same ID will be updated and missing ones recreated. Nothing will be deleted. ¦ ¿Restaurar esta copia? Los registros con el mismo identificador se actualizarán y los que falten se recrearán. No se borrará nada.
+Ativar notificações ¦ Turn on notifications ¦ Activar notificaciones
+Ative as notificações ¦ Turn on notifications ¦ Activa las notificaciones
+Desativar ¦ Turn off ¦ Desactivar
+Enviar teste ¦ Send test ¦ Enviar prueba
+Teste enviado ¦ Test sent ¦ Prueba enviada
+Teste em 3 segundos — pode bloquear a tela 🔔 ¦ Test in 3 seconds — you can lock the screen 🔔 ¦ Prueba en 3 segundos: puedes bloquear la pantalla 🔔
+Notificações ativadas ✓ ¦ Notifications on ✓ ¦ Notificaciones activadas ✓
+Notificações ativadas ✓ — agora crie seus lembretes de postagem ¦ Notifications on ✓ — now create your posting reminders ¦ Notificaciones activadas ✓: ahora crea tus recordatorios de publicación
+Notificações ativas neste dispositivo ¦ Notifications on for this device ¦ Notificaciones activas en este dispositivo
+Notificações desativadas neste dispositivo ¦ Notifications off for this device ¦ Notificaciones desactivadas en este dispositivo
+Notificações bloqueadas ¦ Notifications blocked ¦ Notificaciones bloqueadas
+Notificações funcionando! ✅ Você vai receber aqui os lembretes de postagem. ¦ Notifications working! ✅ You'll get your posting reminders here. ¦ ¡Notificaciones funcionando! ✅ Aquí recibirás los recordatorios de publicación.
+Você receberá os lembretes mesmo com o app fechado. ¦ You'll get reminders even with the app closed. ¦ Recibirás los recordatorios incluso con la app cerrada.
+Receba avisos de stories, gravações e pagamentos mesmo com o app fechado. ¦ Get alerts for stories, shoots and payments even with the app closed. ¦ Recibe avisos de stories, grabaciones y pagos incluso con la app cerrada.
+Libere as notificações nas configurações do navegador para este site. ¦ Allow notifications for this site in your browser settings. ¦ Permite las notificaciones de este sitio en la configuración del navegador.
+Libere em Ajustes › Notificações › ORYON. ¦ Allow it in Settings › Notifications › ORYON. ¦ Permítelo en Ajustes › Notificaciones › ORYON.
+Permissão de notificações negada. ¦ Notification permission denied. ¦ Permiso de notificaciones denegado.
+Permissão negada. Libere em Ajustes do iPhone › Notificações › ORYON. ¦ Permission denied. Allow it in iPhone Settings › Notifications › ORYON. ¦ Permiso denegado. Permítelo en Ajustes del iPhone › Notificaciones › ORYON.
+Este navegador não suporta notificações push. ¦ This browser doesn't support push notifications. ¦ Este navegador no admite notificaciones push.
+Faça login para ativar as notificações. ¦ Sign in to turn on notifications. ¦ Inicia sesión para activar las notificaciones.
+Não foi possível falar com o servidor de notificações. Confira se a Edge Function foi publicada. ¦ Couldn't reach the notification server. Check that the Edge Function is deployed. ¦ No se pudo contactar el servidor de notificaciones. Verifica que la Edge Function esté publicada.
+Instale a ORYON na Tela de Início ¦ Install ORYON on your Home Screen ¦ Instala ORYON en la pantalla de inicio
+No iPhone, o push só funciona com o app instalado: Safari › botão Compartilhar › “Adicionar à Tela de Início”. Depois abra pelo ícone e ative aqui. ¦ On iPhone, push only works with the app installed: Safari › Share › “Add to Home Screen”. Then open it from the icon and turn it on here. ¦ En iPhone, el push solo funciona con la app instalada: Safari › Compartir › “Agregar a inicio”. Luego ábrela desde el ícono y actívalo aquí.
+No iPhone, primeiro adicione a ORYON à Tela de Início (Safari › Compartilhar › Adicionar à Tela de Início) e abra pelo ícone. ¦ On iPhone, first add ORYON to your Home Screen (Safari › Share › Add to Home Screen) and open it from the icon. ¦ En iPhone, primero agrega ORYON a la pantalla de inicio (Safari › Compartir › Agregar a inicio) y ábrela desde el ícono.
+🔔 Você vai receber: ¦ 🔔 You'll get: ¦ 🔔 Recibirás:
+Hora de postar ¦ Time to post ¦ Hora de publicar
+Hora de publicar o post de hoje. ¦ Time to publish today's post. ¦ Hora de publicar el post de hoy.
+Está na hora de publicar os stories de hoje. ¦ It's time to publish today's stories. ¦ Es hora de publicar las stories de hoy.
+Não se esqueça de publicar o Reels programado para hoje. ¦ Don't forget to publish today's scheduled Reels. ¦ No olvides publicar el Reels programado para hoy.
+Marcar todas como lidas ¦ Mark all as read ¦ Marcar todas como leídas
+Histórico dos avisos enviados ¦ History of sent alerts ¦ Historial de avisos enviados
+Nenhuma notificação enviada ainda ¦ No notifications sent yet ¦ Aún no se envió ninguna notificación
+Crie lembretes e ative as notificações para receber os avisos. ¦ Create reminders and turn on notifications to get alerts. ¦ Crea recordatorios y activa las notificaciones para recibir avisos.
+Já postei ¦ Posted ¦ Ya publiqué
+Lembrar em 30 min ¦ Remind me in 30 min ¦ Recordar en 30 min
+Adiado por 30 minutos ¦ Snoozed for 30 minutes ¦ Pospuesto 30 minutos
+Vou te lembrar de novo em 30 min ¦ I'll remind you again in 30 min ¦ Te lo recordaré de nuevo en 30 min
+Feito ✓ ¦ Done ✓ ¦ Hecho ✓
+Ver meus lembretes ¦ See my reminders ¦ Ver mis recordatorios
+Avisos para postar Stories, Reels e posts de cada cliente ¦ Alerts to post Stories, Reels and posts for each client ¦ Avisos para publicar Stories, Reels y posts de cada cliente
+Lembrete de postagem ¦ Posting reminder ¦ Recordatorio de publicación
+Lembrete criado ¦ Reminder created ¦ Recordatorio creado
+Lembrete atualizado ¦ Reminder updated ¦ Recordatorio actualizado
+Lembrete excluído ¦ Reminder deleted ¦ Recordatorio eliminado
+Editar lembrete ¦ Edit reminder ¦ Editar recordatorio
+Nenhum lembrete ¦ No reminders ¦ Ningún recordatorio
+Excluir este lembrete? As próximas notificações não serão enviadas. ¦ Delete this reminder? Upcoming notifications won't be sent. ¦ ¿Eliminar este recordatorio? No se enviarán las próximas notificaciones.
+O que postar ¦ What to post ¦ Qué publicar
+O que postar (pode escolher mais de um) ¦ What to post (you can pick more than one) ¦ Qué publicar (puedes elegir más de uno)
+Escolha o que vai ser postado ¦ Choose what will be posted ¦ Elige qué se publicará
+Escolha ao menos um dia ¦ Choose at least one day ¦ Elige al menos un día
+Ex.: seg a sex às 08:00 — Publicar Stories. ¦ E.g.: Mon to Fri at 08:00 — Publish Stories. ¦ Ej.: lun a vie a las 08:00 — Publicar Stories.
+Ex.: Restaurante Sabor da Casa · segunda a sexta · 08:00 · Stories ¦ E.g.: Restaurante Sabor da Casa · Monday to Friday · 08:00 · Stories ¦ Ej.: Restaurante Sabor da Casa · lunes a viernes · 08:00 · Stories
+Os lembretes padrão já existem ¦ Default reminders already exist ¦ Los recordatorios predeterminados ya existen
+Stories ¦ Stories ¦ Stories
+Reels ¦ Reels ¦ Reels
+Post ¦ Post ¦ Post
+Posts ¦ Posts ¦ Posts
+Publicar ¦ Publish ¦ Publicar
+Publicar Stories ¦ Publish Stories ¦ Publicar Stories
+Publicar Reels ¦ Publish Reels ¦ Publicar Reels
+Publicar post ¦ Publish post ¦ Publicar post
+Publicar posts ¦ Publish posts ¦ Publicar posts
+Stories do dia ¦ Today's Stories ¦ Stories del día
+Stories/dia ¦ Stories/day ¦ Stories/día
+stories/dia ¦ stories/day ¦ stories/día
+Reels/semana ¦ Reels/week ¦ Reels/semana
+Posts/semana ¦ Posts/week ¦ Posts/semana
+posts por semana ¦ posts per week ¦ posts por semana
+(Reels) por semana ¦ (Reels) per week ¦ (Reels) por semana
+Reels por semana · ¦ Reels per week · ¦ Reels por semana ·
+posts · ¦ posts · ¦ posts ·
+stories por dia ( ¦ stories per day ( ¦ stories por día (
+Dias de stories ¦ Stories days ¦ Días de stories
+Cadastrar cliente ¦ Add client ¦ Registrar cliente
+Cliente cadastrado ¦ Client added ¦ Cliente registrado
+Cliente atualizado ¦ Client updated ¦ Cliente actualizado
+Cliente excluído ¦ Client deleted ¦ Cliente eliminado
+Cliente arquivado ¦ Client archived ¦ Cliente archivado
+Cliente reativado ¦ Client reactivated ¦ Cliente reactivado
+Editar cliente ¦ Edit client ¦ Editar cliente
+Nenhum cliente ainda ¦ No clients yet ¦ Aún no hay clientes
+Nenhum cliente encontrado ¦ No clients found ¦ No se encontraron clientes
+Cadastre em segundos — só nome, responsável e Instagram. ¦ Add one in seconds — just name, contact and Instagram. ¦ Regístralo en segundos: solo nombre, responsable e Instagram.
+Pesquisar pelo nome do estabelecimento ¦ Search by business name ¦ Buscar por nombre del negocio
+Estabelecimento ¦ Business ¦ Negocio
+Nome do estabelecimento ¦ Business name ¦ Nombre del negocio
+Instagram do estabelecimento ¦ Business Instagram ¦ Instagram del negocio
+Responsável ¦ Contact person ¦ Responsable
+Nome do responsável ¦ Contact name ¦ Nombre del responsable
+Contato ¦ Contact ¦ Contacto
+Telefone/WhatsApp ¦ Phone/WhatsApp ¦ Teléfono/WhatsApp
+Endereço ¦ Address ¦ Dirección
+Abrir no mapa ¦ Open in maps ¦ Abrir en el mapa
+Informações opcionais ¦ Optional information ¦ Información opcional
+Informe o nome do estabelecimento ¦ Enter the business name ¦ Indica el nombre del negocio
+Informe o nome do responsável ¦ Enter the contact name ¦ Indica el nombre del responsable
+Informe o Instagram do estabelecimento ¦ Enter the business Instagram ¦ Indica el Instagram del negocio
+Ex.: Restaurante Sabor da Casa ¦ E.g.: Restaurante Sabor da Casa ¦ Ej.: Restaurante Sabor da Casa
+Ex.: Ana Souza ¦ E.g.: Ana Souza ¦ Ej.: Ana Souza
+Escolha o estabelecimento ¦ Choose the business ¦ Elige el negocio
+Selecione o estabelecimento ¦ Select the business ¦ Selecciona el negocio
+Selecione o estabelecimento… ¦ Select the business… ¦ Selecciona el negocio…
+Selecione… ¦ Select… ¦ Selecciona…
+Ativo ¦ Active ¦ Activo
+Ativos ¦ Active ¦ Activos
+Inativo ¦ Inactive ¦ Inactivo
+Inativos ¦ Inactive ¦ Inactivos
+Inativo (arquivado) ¦ Inactive (archived) ¦ Inactivo (archivado)
+Arquivar ¦ Archive ¦ Archivar
+Reativar ¦ Reactivate ¦ Reactivar
+Pausado ¦ Paused ¦ Pausado
+Encerrado ¦ Ended ¦ Finalizado
+Também pausar o contrato ativo? (Novas cobranças deixam de ser geradas.) ¦ Also pause the active contract? (New charges will stop being generated.) ¦ ¿Pausar también el contrato activo? (Dejarán de generarse nuevos cobros.)
+Resumo ¦ Summary ¦ Resumen
+Histórico de cobranças ¦ Charge history ¦ Historial de cobros
+Sem histórico ¦ No history ¦ Sin historial
+Nenhum pagamento ¦ No payments ¦ Ningún pago
+Nenhum valor em aberto para este cliente 🎉 ¦ No open amounts for this client 🎉 ¦ Ningún valor pendiente para este cliente 🎉
+Nenhum contrato ativo ¦ No active contract ¦ Ningún contrato activo
+Pacote ¦ Package ¦ Paquete
+Pacote mensal ¦ Monthly package ¦ Paquete mensual
+Pacotes mensais ¦ Monthly packages ¦ Paquetes mensuales
+Pacote e valor ¦ Package and price ¦ Paquete y valor
+Pacotes e serviços ¦ Packages and services ¦ Paquetes y servicios
+Sem pacote ¦ No package ¦ Sin paquete
+Definir pacote ¦ Set package ¦ Definir paquete
+Trocar pacote ¦ Change package ¦ Cambiar paquete
+Selecione um pacote ¦ Select a package ¦ Selecciona un paquete
+Já definir pacote e valor ¦ Set package and price now ¦ Definir paquete y valor ahora
+Escolha o pacote e o valor combinado. ¦ Choose the package and the agreed price. ¦ Elige el paquete y el valor acordado.
+Opcional — pode ser feito depois na página do cliente ¦ Optional — can be done later on the client page ¦ Opcional: se puede hacer después en la página del cliente
+Novo pacote ¦ New package ¦ Nuevo paquete
+Editar pacote ¦ Edit package ¦ Editar paquete
+Informe o nome do pacote ¦ Enter the package name ¦ Indica el nombre del paquete
+Disponível para novos contratos ¦ Available for new contracts ¦ Disponible para nuevos contratos
+Pacote salvo · contratos existentes mantêm seus valores negociados ¦ Package saved · existing contracts keep their negotiated prices ¦ Paquete guardado · los contratos existentes mantienen sus valores negociados
+Valores originais — cada cliente pode ter um valor negociado próprio ¦ Standard prices — each client can have their own negotiated price ¦ Valores originales: cada cliente puede tener su propio valor negociado
+Captação de vídeo ¦ Video shoot ¦ Grabación de video
+Captação de vídeos e imagens ¦ Video and photo shoot ¦ Grabación de videos e imágenes
+Captação de vídeos e imagens. Material entregue editado. ¦ Video and photo shoot. Material delivered edited. ¦ Grabación de videos e imágenes. Material entregado editado.
+Captação somente de vídeos. Material entregue editado. ¦ Video-only shoot. Material delivered edited. ¦ Grabación solo de videos. Material entregado editado.
+/mês ¦ /month ¦ /mes
+Novo contrato ¦ New contract ¦ Nuevo contrato
+Editar contrato ¦ Edit contract ¦ Editar contrato
+Salvar contrato ¦ Save contract ¦ Guardar contrato
+Contrato salvo ¦ Contract saved ¦ Contrato guardado
+Valor original ¦ Standard price ¦ Valor original
+Valor original (mensal) ¦ Standard price (monthly) ¦ Valor original (mensual)
+Valor negociado ¦ Negotiated price ¦ Valor negociado
+Igual ao original ¦ Same as standard ¦ Igual al original
+Mudar valor ¦ Change price ¦ Cambiar valor
+Motivo da alteração ¦ Reason for change ¦ Motivo del cambio
+Aplicar às cobranças em aberto deste mês (sem pagamentos) ¦ Apply to this month's open charges (without payments) ¦ Aplicar a los cobros pendientes de este mes (sin pagos)
+Forma de cobrança ¦ Billing method ¦ Forma de cobro
+Mensal (1 pagamento) ¦ Monthly (1 payment) ¦ Mensual (1 pago)
+Semanal (dividido) ¦ Weekly (split) ¦ Semanal (dividido)
+Dia do vencimento ¦ Due day ¦ Día de vencimiento
+Vence toda ¦ Due every ¦ Vence cada
+· vence ¦ · due ¦ · vence
+Início do contrato ¦ Contract start ¦ Inicio del contrato
+Data de início do contrato ¦ Contract start date ¦ Fecha de inicio del contrato
+Término ¦ End ¦ Fin
+O término precisa ser depois do início ¦ The end must be after the start ¦ El fin debe ser posterior al inicio
+Mensalidade ¦ Monthly fee ¦ Mensualidad
+Pagamento mensal · vence dia 10 ¦ Monthly payment · due on day 10 ¦ Pago mensual · vence el día 10
+Pagamento semanal · toda sexta-feira ¦ Weekly payment · every Friday ¦ Pago semanal · cada viernes
+Gravação ¦ Shoot ¦ Grabación
+Nova gravação ¦ New shoot ¦ Nueva grabación
+Editar gravação ¦ Edit shoot ¦ Editar grabación
+Gravação salva ¦ Shoot saved ¦ Grabación guardada
+Gravação excluída ¦ Shoot deleted ¦ Grabación eliminada
+Gravação reagendada ¦ Shoot rescheduled ¦ Grabación reprogramada
+reagendada ¦ rescheduled ¦ reprogramada
+Gravações anteriores ¦ Past shoots ¦ Grabaciones anteriores
+Gravações e captações ¦ Shoots and sessions ¦ Grabaciones y sesiones
+Gravações realizadas ¦ Shoots done ¦ Grabaciones realizadas
+Tipo de gravação ¦ Shoot type ¦ Tipo de grabación
+Sem gravações ¦ No shoots ¦ Sin grabaciones
+Nenhuma gravação ¦ No shoots ¦ Ninguna grabación
+Nenhuma gravação neste dia ¦ No shoots on this day ¦ Ninguna grabación este día
+Nada para este dia ¦ Nothing for this day ¦ Nada para este día
+Excluir esta gravação definitivamente? (Para manter o histórico, prefira marcar como Cancelada.) ¦ Delete this shoot permanently? (To keep the history, mark it as Canceled instead.) ¦ ¿Eliminar esta grabación definitivamente? (Para mantener el historial, mejor márcala como Cancelada.)
+Agendada ¦ Scheduled ¦ Programada
+Confirmada ¦ Confirmed ¦ Confirmada
+Realizada ¦ Done ¦ Realizada
+Cancelada ¦ Canceled ¦ Cancelada
+Adiada ¦ Postponed ¦ Pospuesta
+Agendar ¦ Schedule ¦ Programar
+Prazo ¦ Deadline ¦ Plazo
+Data prevista ¦ Expected date ¦ Fecha prevista
+Conteúdos ¦ Content ¦ Contenidos
+Conteúdos produzidos ¦ Content produced ¦ Contenidos producidos
+Conteúdos, progresso dos pacotes e entregas ¦ Content, package progress and deliveries ¦ Contenidos, avance de paquetes y entregas
+Novo conteúdo ¦ New content ¦ Nuevo contenido
+Editar conteúdo ¦ Edit content ¦ Editar contenido
+Conteúdo salvo ¦ Content saved ¦ Contenido guardado
+Conteúdo excluído ¦ Content deleted ¦ Contenido eliminado
+Excluir este conteúdo? ¦ Delete this content? ¦ ¿Eliminar este contenido?
+Nenhum conteúdo ¦ No content ¦ Ningún contenido
+Ver conteúdos ¦ See content ¦ Ver contenidos
+Tipo de conteúdo ¦ Content type ¦ Tipo de contenido
+Todos os tipos ¦ All types ¦ Todos los tipos
+Título / descrição ¦ Title / description ¦ Título / descripción
+Ex.: Reels do lanche da semana ¦ E.g.: Reels of the week's special ¦ Ej.: Reels del plato de la semana
+Sem título ¦ Untitled ¦ Sin título
+Quantidade ¦ Quantity ¦ Cantidad
+A fazer ¦ To do ¦ Por hacer
+Pronto ¦ Ready ¦ Listo
+Publicado ¦ Published ¦ Publicado
+publicados ¦ published ¦ publicados
+Ainda não publicados ¦ Not yet published ¦ Aún no publicados
+Em edição ¦ In editing ¦ En edición
+Em produção ¦ In production ¦ En producción
+Aguardando aprovação ¦ Awaiting approval ¦ Esperando aprobación
+Concluído ¦ Completed ¦ Completado
+Concluído ✓ ¦ Completed ✓ ¦ Completado ✓
+Concluída ¦ Completed ¦ Completada
+concluídos ¦ completed ¦ completados
+Enviado ¦ Sent ¦ Enviado
+Enviada ¦ Sent ¦ Enviada
+Entregue ¦ Delivered ¦ Entregado
+Entregas ¦ Deliveries ¦ Entregas
+Entregas concluídas ¦ Deliveries completed ¦ Entregas completadas
+Nova entrega ¦ New delivery ¦ Nueva entrega
+Editar entrega ¦ Edit delivery ¦ Editar entrega
+Entrega salva ¦ Delivery saved ¦ Entrega guardada
+Entrega concluída ¦ Delivery completed ¦ Entrega completada
+Entrega vinculada ¦ Linked delivery ¦ Entrega vinculada
+Marcar entregue ¦ Mark as delivered ¦ Marcar como entregado
+Nenhuma entrega ¦ No deliveries ¦ Ninguna entrega
+Registre os materiais que precisam ser entregues aos clientes. ¦ Record the materials that need to be delivered to clients. ¦ Registra los materiales que deben entregarse a los clientes.
+O que será entregue ¦ What will be delivered ¦ Qué se entregará
+Ex.: 4 Reels editados — dezembro ¦ E.g.: 4 edited Reels — December ¦ Ej.: 4 Reels editados — diciembre
+Link dos arquivos ¦ Files link ¦ Enlace de los archivos
+Google Drive, WeTransfer… ¦ Google Drive, WeTransfer… ¦ Google Drive, WeTransfer…
+Arquivos ¦ Files ¦ Archivos
+Informe o estabelecimento e o título ¦ Enter the business and the title ¦ Indica el negocio y el título
+Bastidores / Stories ¦ Behind the scenes / Stories ¦ Detrás de cámaras / Stories
+Fotos de produto ¦ Product photos ¦ Fotos de producto
+Editar Reels ¦ Edit Reels ¦ Editar Reels
+Editar vídeos ¦ Edit videos ¦ Editar videos
+vídeo ¦ video ¦ video
+Progresso da semana ¦ Week progress ¦ Avance de la semana
+Planejar ¦ Plan ¦ Planificar
+Criar a partir dos pacotes ¦ Create from packages ¦ Crear a partir de los paquetes
+Tarefa personalizada ¦ Custom task ¦ Tarea personalizada
+Tarefa extra (fora do pacote) ¦ Extra task (outside the package) ¦ Tarea extra (fuera del paquete)
+Adicionar tarefa… ¦ Add task… ¦ Agregar tarea…
+Adicione uma tarefa acima. ¦ Add a task above. ¦ Agrega una tarea arriba.
+A semana já está planejada para este cliente ¦ The week is already planned for this client ¦ La semana ya está planificada para este cliente
+Cadastre o pacote dos clientes para a rotina ser montada sozinha. ¦ Set your clients' packages so the routine builds itself. ¦ Registra el paquete de tus clientes para que la rutina se arme sola.
+Defina o pacote dos clientes para acompanhar o progresso. ¦ Set your clients' packages to track progress. ¦ Define el paquete de tus clientes para seguir el avance.
+Lembretes e tarefas recorrentes ¦ Reminders and recurring tasks ¦ Recordatorios y tareas recurrentes
+Semana de ¦ Week of ¦ Semana del
+Produzir conteúdo da semana ¦ Produce the week's content ¦ Producir el contenido de la semana
+Produzir post ¦ Produce post ¦ Producir post
+Realizar gravação ¦ Do the shoot ¦ Realizar grabación
+Entregar materiais ¦ Deliver materials ¦ Entregar materiales
+Cobrar pagamentos ¦ Collect payments ¦ Cobrar pagos
+Conferir pagamentos ¦ Check payments ¦ Revisar pagos
+Conferir publicações ¦ Check posts ¦ Revisar publicaciones
+Conferir materiais pendentes ¦ Check pending materials ¦ Revisar materiales pendientes
+Tudo em dia 🎉 ¦ All caught up 🎉 ¦ Todo al día 🎉
+Desempenho financeiro e operacional ¦ Financial and operational performance ¦ Rendimiento financiero y operativo
+Receita por estabelecimento ¦ Revenue by business ¦ Ingresos por negocio
+Receita por pacote ¦ Revenue by package ¦ Ingresos por paquete
+Previsto × recebido por mês ¦ Expected × received per month ¦ Previsto × recibido por mes
+Sem dados no período ¦ No data for this period ¦ Sin datos en el período
+Imprimir / PDF ¦ Print / PDF ¦ Imprimir / PDF
+Configuração necessária ¦ Setup required ¦ Configuración necesaria
+A ORYON Studio precisa do seu projeto Supabase para salvar os dados na nuvem. ¦ ORYON Studio needs your Supabase project to save data in the cloud. ¦ ORYON Studio necesita tu proyecto de Supabase para guardar los datos en la nube.
+ (atrasado) ¦ (overdue) ¦ (atrasado)
+(atrasado) ¦ (overdue) ¦ (atrasado)
+) — total ¦ ) — total ¦ ) — total
+Parcelas deste mês ( ¦ This month's installments ( ¦ Cuotas de este mes (
+Lançamentos registrados em R$ ¦ Entries recorded in R$ ¦ Registros en R$
+· lançamentos registrados em R$ ¦ · entries recorded in R$ ¦ · registros en R$
+Valores convertidos de reais (R$) · cotação BCE de ¦ Amounts converted from reais (R$) · ECB rate of ¦ Valores convertidos de reales (R$) · cotización BCE del
+Esta cobrança já possui pagamentos; edite as parcelas manualmente. ¦ This charge already has payments; edit the installments manually. ¦ Este cobro ya tiene pagos; edita las cuotas manualmente.

@@ -229,5 +229,29 @@ begin
   delete from payments where id = v_p;
   perform pg_temp.assert((select status from installments_status where id = v_i) <> 'pago', 'excluir pagamento reabre a cobrança');
 end $$;
+do $$
+declare v_inv uuid; v_i uuid; v_amt numeric; v_tot numeric; v_n int; v_fat numeric;
+begin
+  -- cobrança semanal com várias parcelas, sem pagamento
+  select i.invoice_id into v_inv from installments i
+   where not exists (select 1 from payments p join installments x on x.id = p.installment_id where x.invoice_id = i.invoice_id)
+   group by i.invoice_id having count(*) > 1 limit 1;
+  perform pg_temp.assert(v_inv is not null, 'existe cobrança com várias parcelas para testar');
+  select total, (select count(*) from installments where invoice_id = v_inv) into v_tot, v_n from invoices where id = v_inv;
+  select id, amount into v_i, v_amt from installments where invoice_id = v_inv order by number desc limit 1;
+  perform pg_temp.assert(delete_installment(v_i) = 'parcela', 'excluir 1 lançamento de cobrança com várias parcelas');
+  perform pg_temp.assert((select count(*) from installments where invoice_id = v_inv) = v_n - 1, 'só aquele lançamento sai');
+  perform pg_temp.assert((select total from invoices where id = v_inv) = v_tot - v_amt, 'total da cobrança diminui exatamente o valor excluído');
+  perform pg_temp.assert((select total from invoices where id = v_inv) = (select sum(amount) from installments where invoice_id = v_inv), 'total continua igual à soma dos lançamentos');
+  -- lançamento com pagamento não pode ser excluído
+  select installment_id into v_i from payments limit 1;
+  begin
+    perform delete_installment(v_i);
+    raise exception 'FALHOU: excluiu lançamento pago';
+  exception when others then
+    if sqlerrm like 'FALHOU%' then raise; end if;
+    perform pg_temp.assert(true, 'não exclui lançamento que já tem pagamento');
+  end;
+end $$;
 reset role;
 \echo '== Testes extras passaram ✔'

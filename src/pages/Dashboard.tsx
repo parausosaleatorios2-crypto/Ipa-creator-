@@ -1,7 +1,7 @@
+import { CurrencyNote } from '@/components/CurrencyNote';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { addDays, format, parseISO, subMonths } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { addDays, parseISO, subMonths } from 'date-fns';
 import { UserPlus, BellPlus, HandCoins, ChevronRight, Check, Users, Wallet, Send, Clapperboard, Camera, Sparkles } from 'lucide-react';
 import clsx from 'clsx';
 import { supabase, must } from '@/lib/supabase';
@@ -22,7 +22,7 @@ async function load() {
   const nextMonth = iso(new Date(+today.slice(0, 4), +today.slice(5, 7), 1));
   const histFrom = iso(subMonths(parseISO(monthStart), 5));
   const ws = weekStart();
-  const [clients, recs, reminders, inst, payments, hist, histPay, monthRecs, tasks] = await Promise.all([
+  const [clients, recs, reminders, inst, payments, hist, histPay, monthRecs, tasks, invoices] = await Promise.all([
     supabase.from('clients').select('id,name,status').then(must),
     supabase.from('recordings').select('*').gte('recording_date', today).lte('recording_date', iso(addDays(new Date(), 7)))
       .in('status', ['agendada', 'confirmada']).order('recording_date').order('start_time').limit(5).then(must),
@@ -33,10 +33,11 @@ async function load() {
     supabase.from('payments').select('paid_at,amount').gte('paid_at', histFrom).lt('paid_at', nextMonth).then(must),
     supabase.from('recordings').select('id,status').gte('recording_date', monthStart).lt('recording_date', nextMonth).then(must),
     supabase.from('tasks').select('id,done').eq('week_start', ws).then(must),
+    supabase.from('invoices').select('total').eq('competence', monthStart).is('canceled_at', null).then(must),
   ]);
   const months = Array.from({ length: 6 }, (_, k) => iso(subMonths(parseISO(monthStart), 5 - k)).slice(0, 7));
   const chart = months.map((m) => ({
-    label: format(parseISO(m + '-01'), 'MMM', { locale: ptBR }),
+    label: fmtDate(m + '-01', 'MMM'),
     a: (hist as { due_date: string; amount: number }[]).filter((h) => h.due_date.startsWith(m)).reduce((s, h) => s + Number(h.amount), 0),
     b: (histPay as { paid_at: string; amount: number }[]).filter((h) => h.paid_at.startsWith(m)).reduce((s, h) => s + Number(h.amount), 0),
   }));
@@ -46,7 +47,8 @@ async function load() {
     .reduce((s, r) => s + days.filter((d) => occursOn(r, d, parseISO(d).getDay())).length, 0);
   return { clients: clients as { id: string; name: string; status: string }[], recs: recs as Recording[], reminders: reminders as Reminder[],
     inst: inst as InstallmentRow[], payments: payments as Pick<Payment, 'amount' | 'paid_at'>[], today, chart, weekPosts,
-    monthRecs: monthRecs as Pick<Recording, 'id' | 'status'>[], tasks: tasks as Pick<Task, 'id' | 'done'>[] };
+    monthRecs: monthRecs as Pick<Recording, 'id' | 'status'>[], tasks: tasks as Pick<Task, 'id' | 'done'>[],
+    billed: sumCents((invoices as { total: number }[]).map((v) => v.total)) };
 }
 
 /** Marcações "já postei" de hoje — salvas na conta (Supabase). */
@@ -69,6 +71,9 @@ function usePostChecks(today: string) {
   return [done, toggle] as const;
 }
 
+/** Soma em centavos (evita 0,1 + 0,2 = 0,30000000000000004). */
+const sumCents = (a: (number | string)[]) => a.reduce<number>((t, v) => t + Math.round(Number(v) * 100), 0) / 100;
+
 export default function Dashboard() {
   const { profile } = useAuth();
   const nav = useNavigate();
@@ -84,11 +89,11 @@ export default function Dashboard() {
   const wd = new Date().getDay();
   const postsToday = data.reminders.filter((r) => occursOn(r, data.today, wd) && POST_KINDS.some((k) => k.type === r.reminder_type));
   const pending = postsToday.filter((r) => !done.includes(r.id)).length;
-  const received = data.payments.reduce((s, p) => s + Number(p.amount), 0);
+  const received = sumCents(data.payments.map((p) => p.amount));
   const toReceive = data.inst.filter((i) => i.status !== 'pago' && i.status !== 'atrasado').reduce((s, i) => s + Number(i.balance), 0);
   const late = data.inst.filter((i) => i.status === 'atrasado').reduce((s, i) => s + Number(i.balance), 0);
   const activeClients = data.clients.filter((c) => c.status === 'ativo').length;
-  const billed = data.chart.at(-1)?.a ?? 0;
+  const billed = data.billed;
   const weekDone = data.tasks.filter((t) => t.done).length;
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
@@ -102,7 +107,7 @@ export default function Dashboard() {
         <div className="relative">
           <div className="text-[12px] font-semibold uppercase tracking-[0.2em] text-lime/80">{cap(fmtLong(data.today))}</div>
           <h1 className="mt-2 font-display text-[34px] font-semibold leading-[1.02] text-white sm:text-[46px]">
-            {greet},<br /><span className="font-display text-[40px] font-bold tracking-tight text-gradient animate-shimmer sm:text-[54px]">{profile?.full_name?.split(' ')[0] ?? 'criador'}</span>
+            {greet}, <span className="font-bold text-lime">{profile?.full_name?.trim().split(' ')[0] || 'criador'}</span>!
           </h1>
           <p className="mt-3 text-[15px] text-mist/70">
             {postsToday.length === 0 ? 'Nenhuma postagem marcada para hoje.' : pending === 0 ? 'Todas as postagens de hoje feitas! 🎉' : pending === 1 ? 'Falta 1 postagem hoje.' : `Faltam ${pending} postagens hoje.`}
@@ -138,15 +143,20 @@ export default function Dashboard() {
         <h2 className="font-display text-[22px] font-semibold text-white">Painel</h2>
         <Link to="/relatorios" className="text-xs font-semibold text-lime">Relatórios</Link>
       </div>
-      <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="stagger grid grid-cols-2 gap-3">
         <Stat label="Faturamento do mês" accent icon={<Wallet className="h-4 w-4" />} onClick={() => nav('/financeiro')}
-          value={<CountUp value={billed} format={(n) => money(n)} />} hint={`Recebido ${money(received)}`} />
+          value={<CountUp value={billed} format={(n) => money(n)} />} hint="trabalhos registrados" />
+        <Stat label="Total recebido" icon={<HandCoins className="h-4 w-4" />} onClick={() => nav('/financeiro')}
+          value={<CountUp value={received} format={(n) => money(n)} />} hint={billed > 0 ? `${Math.round((received / billed) * 100)}% do faturamento` : 'pago pelos clientes'} />
+      </div>
+          <CurrencyNote className="-mt-1 px-1" />
+      <div className="stagger grid grid-cols-3 gap-3">
         <Stat label="Clientes ativos" icon={<Users className="h-4 w-4" />} onClick={() => nav('/clientes')}
-          value={<CountUp value={activeClients} />} hint="toque para ver" />
-        <Stat label="Postagens na semana" icon={<Send className="h-4 w-4" />} onClick={() => nav('/lembretes')}
-          value={<CountUp value={data.weekPosts} />} hint="pelos lembretes" />
+          value={<CountUp value={activeClients} />} />
         <Stat label="Gravações no mês" icon={<Clapperboard className="h-4 w-4" />} onClick={() => nav('/agenda')}
           value={<CountUp value={data.monthRecs.length} />} hint={`${data.monthRecs.filter((r) => r.status === 'realizada').length} realizadas`} />
+        <Stat label="Postagens na semana" icon={<Send className="h-4 w-4" />} onClick={() => nav('/lembretes')}
+          value={<CountUp value={data.weekPosts} />} />
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title="Faturamento · 6 meses" className="lg:col-span-2">

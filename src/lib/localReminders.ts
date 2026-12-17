@@ -5,6 +5,7 @@ import { Capacitor } from '@capacitor/core';
 import { supabase } from './supabase';
 import type { Reminder } from './types';
 import { occursOn } from './schedule';
+import { t } from './i18n';
 
 const KIND: Record<string, { label: string; emoji: string }> = {
   publicar_stories: { label: 'Stories', emoji: '📱' },
@@ -34,7 +35,7 @@ export function buildSchedule(reminders: Reminder[], clientName: (id: string | n
       const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m);
       if (at.getTime() <= now.getTime()) continue;            // horário já passou
       const k = KIND[r.reminder_type];
-      const line = k ? `${k.emoji} ${k.label} · ${clientName(r.client_id)}` : `🔔 ${r.title}`;
+      const line = k ? `${k.emoji} ${t(k.label)} · ${clientName(r.client_id)}` : `🔔 ${r.title}`;
       const key = `${date}-${h}-${m}`;
       const slot = slots.get(key) ?? { at, date, lines: [] };
       slot.lines.push(line);
@@ -60,7 +61,7 @@ export async function syncLocalReminders(): Promise<number> {
       supabase.from('clients').select('id,name'),
       supabase.from('post_checks').select('reminder_id,check_date').gte('check_date', isoDay(now)),
     ]);
-    const name = (id: string | null) => (clients ?? []).find((c) => c.id === id)?.name ?? 'Geral';
+    const name = (id: string | null) => (clients ?? []).find((c) => c.id === id)?.name ?? t('Geral');
     const done = new Set((checks ?? []).map((c) => `${c.reminder_id}|${c.check_date}`));
     const slots = buildSchedule((reminders ?? []) as Reminder[], name, now, done);
 
@@ -71,7 +72,7 @@ export async function syncLocalReminders(): Promise<number> {
       await LocalNotifications.schedule({
         notifications: slots.map((s, i) => ({
           id: 1000 + i,
-          title: s.lines.length > 1 ? `Hora de postar (${s.lines.length}) ✨` : 'Hora de postar ✨',
+          title: s.lines.length > 1 ? `${t('Hora de postar')} (${s.lines.length}) ✨` : `${t('Hora de postar')} ✨`,
           body: s.lines.join('\n'),
           schedule: { at: s.at, allowWhileIdle: true },
           extra: { url: '/' },
@@ -105,8 +106,8 @@ export async function initLocalRouting(navigate: (url: string) => void) {
 export async function celebrateAllDone(count: number) {
   const key = `oryon-alldone-${isoDay(new Date())}`;
   try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { /* ignore */ }
-  const title = 'Tudo postado hoje! 🎉';
-  const body = `Você concluiu ${count} postage${count === 1 ? 'm' : 'ns'}. Mandou bem!`;
+  const title = t('Tudo postado hoje! 🎉');
+  const body = t(`Você concluiu ${count} postage${count === 1 ? 'm' : 'ns'}. Mandou bem!`);
   if (canUseLocal()) {
     const { LocalNotifications } = await import('@capacitor/local-notifications');
     const p = await LocalNotifications.checkPermissions();

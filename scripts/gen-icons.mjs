@@ -19,17 +19,9 @@ const square = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 1
 const rounded = () => base;
 /** Maskable: arte reduzida para a área segura do Android. */
 const maskable = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${defs}${backs}<g transform="translate(12 12) scale(.76)">${art}</g></svg>`;
-const splash = (w, h) => {
-  const size = Math.min(w, h) * 0.26;
-  const x = (w - size) / 2, y = (h - size) / 2 - size * 0.3;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">
-  <rect width="${w}" height="${h}" fill="#F4F6F2"/>
-  <circle cx="${w / 2}" cy="${y + size / 2}" r="${size * 0.95}" fill="#B8F23B" opacity=".18"/>
-  <svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 100 100">${inner}</svg>
-  <text x="${w / 2}" y="${y + size * 1.45}" text-anchor="middle" fill="#161917" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="${size * 0.3}" letter-spacing="${size * 0.05}">ORYON</text>
-  <text x="${w / 2}" y="${y + size * 1.72}" text-anchor="middle" fill="#4C7600" font-family="Georgia, serif" font-style="italic" font-size="${size * 0.17}">studio</text>
-  </svg>`;
-};
+// Splash: só o fundo escuro — a animação de abertura (src/components/Intro.tsx)
+// constrói a logo logo em seguida, sem "piscar" a logo pronta antes.
+const splash = (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#0A0C0B"/></svg>`;
 
 const out = async (svg, file, w, h = w) => {
   fs.mkdirSync(path.dirname(file), { recursive: true });

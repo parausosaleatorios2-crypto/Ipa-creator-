@@ -1,17 +1,22 @@
 import { format, parseISO, startOfWeek, addDays } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { ptBR, enUS, es } from 'date-fns/locale';
+import { getLang } from './i18n';
+export { money, moneyBRL } from './currency';
 import type { ContentStatus, ContentType, InstallmentStatus, PaymentMethod, RecordingStatus, ReminderType } from './types';
 
-const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-export const money = (v: number | string | null | undefined) => brl.format(Number(v ?? 0));
+const loc = () => ({ pt: ptBR, en: enUS, es }[getLang()]);
+export const dateLocale = loc;
+export const isEn = () => getLang() === 'en';
 export const toNumber = (s: string) => Number(String(s).replace(/\./g, '').replace(',', '.')) || 0;
 
 export const iso = (d: Date) => format(d, 'yyyy-MM-dd');
 export const todayIso = () => iso(new Date());
 export const d = (s: string) => parseISO(s);
-export const fmtDate = (s: string | null | undefined, pattern = 'dd/MM/yyyy') => (s ? format(parseISO(s), pattern, { locale: ptBR }) : '—');
-export const fmtLong = (s: string) => format(parseISO(s), "EEEE, d 'de' MMMM", { locale: ptBR });
-export const fmtMonth = (s: string) => format(parseISO(s), "MMMM 'de' yyyy", { locale: ptBR });
+const DATE_PATTERN: Record<string, string> = { 'dd/MM/yyyy': 'MM/dd/yyyy', 'dd/MM': 'MM/dd', 'dd/MM HH:mm': 'MM/dd h:mm a' };
+export const fmtDate = (s: string | null | undefined, pattern = 'dd/MM/yyyy') =>
+  (s ? format(parseISO(s), getLang() === 'en' ? (DATE_PATTERN[pattern] ?? pattern) : pattern, { locale: loc() }) : '—');
+export const fmtLong = (s: string) => format(parseISO(s), getLang() === 'en' ? 'EEEE, MMMM d' : "EEEE, d 'de' MMMM", { locale: loc() });
+export const fmtMonth = (s: string) => format(parseISO(s), getLang() === 'en' ? 'MMMM yyyy' : "MMMM 'de' yyyy", { locale: loc() });
 export const hhmm = (t: string | null | undefined) => (t ? t.slice(0, 5) : '');
 export const weekStart = (date = new Date()) => iso(startOfWeek(date, { weekStartsOn: 1 }));
 export const weekDates = (ws: string) => Array.from({ length: 7 }, (_, i) => iso(addDays(parseISO(ws), i)));

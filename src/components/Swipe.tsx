@@ -23,12 +23,12 @@ export function SwipeToDelete({ children, onDelete, label = 'Excluir', className
   return (
     <div className={clsx('relative overflow-hidden', className)}>
       <button type="button" onClick={fire} aria-label={label} tabIndex={x ? 0 : -1}
-        className="absolute inset-y-0 right-0 flex items-center justify-end gap-1.5 bg-red-500 pr-5 text-sm font-semibold text-white"
+        className={clsx('absolute inset-y-0 right-0 flex items-center justify-end gap-1.5 rounded-r-2xl bg-red-500 pr-5 text-sm font-semibold text-white transition-opacity', x === 0 && !drag ? 'opacity-0' : 'opacity-100')}
         style={{ width: Math.max(OPEN, -x) }}>
         <Trash2 className="h-4 w-4" /> {label}
       </button>
       <div
-        className={clsx('relative select-none bg-panel [-webkit-touch-callout:none]', !drag && 'transition-transform duration-300 ease-[cubic-bezier(.2,.9,.3,1.2)]')}
+        className={clsx('relative select-none [-webkit-touch-callout:none]', (drag || x !== 0) && 'bg-panel', !drag && 'transition-transform duration-300 ease-[cubic-bezier(.2,.9,.3,1.2)]')}
         style={{ transform: `translateX(${x}px)`, touchAction: 'pan-y' }}
         onPointerDown={(e) => { start.current = { x: e.clientX, y: e.clientY, base: x }; moved.current = false; }}
         onPointerMove={(e) => {

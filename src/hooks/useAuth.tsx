@@ -1,3 +1,5 @@
+import { getLang, hasSavedLang, setLang, type Lang } from '@/lib/i18n';
+import { getCurrency, hasSavedCurrency, setCurrency, type Currency } from '@/lib/currency';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase, isConfigured } from '@/lib/supabase';
@@ -25,6 +27,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!s) { setProfile(null); return; }
     const { data } = await supabase.from('profiles').select('*').eq('id', s.user.id).maybeSingle();
     setProfile(data as Profile | null);
+    // Aparelho novo (ou após limpar dados): adota o idioma e a moeda salvos na conta
+    const p = data as (Profile & { language?: Lang; currency?: Currency }) | null;
+    if (p?.language && !hasSavedLang() && p.language !== getLang()) setLang(p.language);
+    else if (p?.currency && !hasSavedCurrency() && p.currency !== getCurrency()) setCurrency(p.currency);
   };
 
   useEffect(() => {

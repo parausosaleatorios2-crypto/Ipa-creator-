@@ -115,3 +115,18 @@ button:not(:disabled):active, [role="button"]:active, a.press:active {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ===== Abertura (Intro) ===== */
+.intro-draw { stroke-dasharray: 102 102; stroke-dashoffset: 102; animation: intro-draw 600ms cubic-bezier(.65,0,.35,1) both; }
+@keyframes intro-draw { to { stroke-dashoffset: 0; } }
+.intro-spin { transform-origin: 50px 50px; transform-box: view-box; animation: intro-spin 1300ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes intro-spin { from { transform: rotate(-200deg) scale(.82); opacity: 0; } 18% { opacity: 1; } to { transform: rotate(0) scale(1); opacity: 1; } }
+.intro-pop { transform-origin: 52px 50px; transform-box: view-box; animation: intro-pop 460ms cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes intro-pop { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.intro-up { animation: intro-up 560ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes intro-up { from { transform: translateY(12px); opacity: 0; filter: blur(4px); } to { transform: none; opacity: 1; filter: none; } }
+.intro-glow { background: radial-gradient(closest-side, rgba(184,242,59,.17), rgba(184,242,59,0)); animation: intro-glow 1400ms ease-out both; }
+@keyframes intro-glow { from { opacity: 0; transform: translate(-50%,-50%) scale(.6); } to { opacity: 1; transform: translate(-50%,-50%) scale(1); } }
+.intro-leave { animation: intro-leave 520ms cubic-bezier(.4,0,.2,1) both; pointer-events: none; }
+@keyframes intro-leave { to { opacity: 0; transform: scale(1.04); } }
+.intro-reduced * { animation-duration: 1ms !important; }

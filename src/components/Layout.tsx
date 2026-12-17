@@ -9,6 +9,7 @@ import { supabase } from '@/lib/supabase';
 import { initNativePushRouting } from '@/lib/push';
 import { syncLocalReminders } from '@/lib/localReminders';
 import { useTheme } from '@/lib/theme';
+import { LangSwitch } from './LangSwitch';
 
 // Menu simples: 4 telas principais + "Mais"
 export const NAV = [
@@ -80,7 +81,7 @@ export default function Layout() {
     <div className="min-h-dvh lg:pl-[256px]">
       {/* Menu lateral (computador) */}
       <aside className="glass fixed inset-y-3 left-3 z-30 hidden w-[232px] flex-col rounded-[28px] ring-1 ring-white/[0.07] lg:flex">
-        <div className="flex items-center justify-between px-5 py-6"><Logo /><div className="flex">{themeBtn}{bell}</div></div>
+        <div className="flex items-center justify-between px-5 py-6"><Logo /><div className="flex items-center"><LangSwitch />{themeBtn}{bell}</div></div>
         <nav className="flex-1 space-y-0.5 overflow-y-auto px-3">
           {NAV.map((i) => (
             <NavLink key={i.to} to={i.to} end={i.end}
@@ -112,7 +113,7 @@ export default function Layout() {
 
       {/* Barra superior (celular) */}
       <header className="pt-safe sticky top-0 z-30 border-b border-white/[0.05] bg-canvas/75 backdrop-blur-2xl lg:hidden">
-        <div className="flex h-14 items-center justify-between px-4"><Logo sub={false} /><div className="flex">{themeBtn}{bell}</div></div>
+        <div className="flex h-14 items-center justify-between px-4"><Logo sub={false} /><div className="flex items-center"><LangSwitch />{themeBtn}{bell}</div></div>
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pb-32 pt-5 sm:px-6 lg:px-10 lg:pb-12 lg:pt-10">
